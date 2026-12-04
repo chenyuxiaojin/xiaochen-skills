@@ -63,6 +63,8 @@ SEED_TRUSTED_CHANNELS = [
     # 2026-06-08 用户手动收编：连续 6 天领头羊榜、未在白名单
     ("UClXAalunTPaX1YV185DWUeg", "Vaibhav Sisinty"),
     ("UCbo-KbSjJDG6JWQ_MTZ_rNA", "Nick Saraev"),
+    # 2026-12-04 用户手动收编：AI 电影感创作拆解
+    ("UCDHy_qf3CJ8azlfbJKEGIHw", "kaye.creatives"),
 ]
 
 # 自动晋升阈值
