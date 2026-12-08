@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提案 · 首屏</title>
+  <link href="https://db.onlinewebfonts.com/c/95cecf452d3208890088a5b4c19c7ecf?family=Helvetica+Neue+ME" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      font-family: 'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 0px; background: transparent; }
+    .font-hn { font-family: 'Helvetica Neue ME', 'Helvetica Neue', sans-serif; }
+    /* credits-style copy: white on the footage, kept legible by a soft dark halo */
+    .credit { text-shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 0 2px rgba(0, 0, 0, .35), 0 0 14px rgba(0, 0, 0, .5); }
+  </style>
+</head>
+<body class="bg-black">
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 left-0 right-0 z-[60] flex items-start justify-between px-5 md:px-10 pt-4 md:pt-5 pb-4 mix-blend-difference pointer-events-none">
+    <div class="text-[10px] md:text-xs tracking-[0.15em] uppercase text-white leading-tight pointer-events-auto">
+      <span class="font-medium">PROJECT</span>
+      <span class="opacity-50"> &copy;</span>
+    </div>
+    <button id="autoPlayBtn" type="button" class="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/70 px-3 py-1.5 text-[10px] md:text-[11px] tracking-[0.15em] text-white leading-none focus:outline-none">▶ 自动播放</button>
+  </nav>
+
+  <!-- 背景乐:首屏大声放,播完接正文不断(正文压小当底) -->
+  <audio id="bgm" src="bgm.mp3" preload="auto"></audio>
+
+  <!-- SCROLL VIDEO HERO -->
+  <section id="heroSection" class="relative" style="height: 500vh;">
+    <div class="sticky top-0 w-full h-screen overflow-hidden bg-[#1a1a1a]" style="will-change: transform;">
+
+      <video
+        id="scrollVideo"
+        src="hero-scroll.mp4"
+        muted
+        playsinline
+        preload="auto"
+        class="absolute inset-0 w-full h-full object-cover"
+      ></video>
+
+      <canvas
+        id="scrollCanvas"
+        width="1280"
+        height="720"
+        class="absolute inset-0 w-full h-full object-cover transition-opacity duration-200"
+        style="opacity: 0;"
+      ></canvas>
+
+      <div id="heroOverlay" class="absolute inset-0 z-30 pointer-events-none">
+        <img
+          src="hero-cutout.webp"
+          alt=""
+          class="w-full h-full object-cover"
+        />
+      </div>
+
+      <div id="heroContent" class="absolute inset-0 z-10 flex flex-col">
+        <div class="flex justify-center mt-12 md:mt-14">
+          <h1 class="flex justify-center gap-[0.28em] md:gap-[max(22vw,31.6vh+4.2vw)] md:pl-[0.8vw] text-[20vw] md:text-[22vw] font-black tracking-[-0.04em] leading-[0.75] text-black uppercase select-none font-hn"><span class="md:w-[27vw] md:text-right">MA</span><span class="md:w-[27vw] md:text-left">IN</span></h1>
+        </div>
+        <div class="absolute bottom-6 left-6 md:left-10 md:bottom-8">
+          <p class="text-[9px] md:text-[10px] tracking-[0.15em] uppercase leading-[1.8] text-black/80">
+            RITUALS REFINED:<br />
+            TRACING LINE, SHADOW &amp; SKIN<br />
+            ACROSS A LIVING FORM.
+          </p>
+        </div>
+      </div>
+
+            <div id="section2" class="absolute inset-0 z-20 flex flex-col justify-end p-6 md:p-12 lg:p-16" style="opacity:0; pointer-events:none; transform:translateY(100%); will-change:transform;">
+        <div class="text-white font-black tracking-[0.06em] font-hn">
+          <p class="credit text-2xl md:text-4xl leading-[1.3]">主角本名 / 艺名（MAIN）</p>
+          <p class="credit mt-6 max-w-[460px] text-lg md:text-2xl leading-[1.6]">一句话写清这份提案:AI 驱动的 XX 破圈、矩阵分发与常态化运营全案</p>
+        </div>
+      </div>
+
+      <div id="section3" class="absolute inset-0 z-20 flex items-end justify-end px-6 md:px-10 pb-10 md:pb-12" style="opacity:0; pointer-events:none; transform:translateY(100%); will-change:transform;">
+        <ul class="grid grid-cols-[1fr_auto_auto] gap-x-6 md:gap-x-7 gap-y-4 md:gap-y-[6vh] items-baseline text-[clamp(17px,1.4vw,22px)] leading-[1.3] text-white font-black tracking-[0.06em] font-hn">
+          <li class="contents">
+            <span class="credit md:break-keep">经历 1 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 1</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 2 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 2</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 3 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 3</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 4 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 4</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 5 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 5</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 6 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 6</span>
+            <span class="credit text-right whitespace-nowrap">个人演出</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 7 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 7</span>
+            <span class="credit text-right whitespace-nowrap">个人演出</span>
+          </li>
+          <li class="contents">
+            <span class="credit md:break-keep">经历 8 · 活动名称</span>
+            <span class="credit text-right whitespace-nowrap">城市 8</span>
+            <span class="credit text-right whitespace-nowrap">演出嘉宾</span>
+          </li>
+        </ul>
+      </div>
+
+      <div id="section4" class="absolute inset-0 z-20" style="opacity:0; pointer-events:none; transform:translateY(100%); will-change:transform;">
+        <ul class="absolute bottom-8 md:bottom-10 left-6 md:left-8 grid grid-flow-col grid-rows-6 gap-x-10 md:gap-x-14 gap-y-4 md:gap-y-7 text-[clamp(17px,1.4vw,22px)] leading-[1.3] text-white font-black tracking-[0.06em] font-hn">
+          <li>
+            <p class="credit md:break-keep">歌曲 A</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 B</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 C</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 D</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 E</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 F</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 G</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 H</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 I</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 J</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 K</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+          <li>
+            <p class="credit md:break-keep">歌曲 L</p>
+            <p class="credit font-bold">2026.00.00</p>
+          </li>
+        </ul>
+        <!-- 签名占位:换成主角的手写签名 / Logo(白色 SVG),位置和大小不用改 -->
+        <svg viewBox="19.17 9.17 245.17 110.67" class="absolute right-[2vw] top-[46%] -translate-y-1/2 w-[26vw] h-auto" fill="none" stroke="#ffffff" role="img" aria-label="签名占位"><rect x="22" y="12" width="239" height="105" rx="10" stroke-width="2" stroke-dasharray="7 6"/><text x="141.75" y="76" text-anchor="middle" fill="#ffffff" stroke="none" font-size="34" font-weight="900" font-family="'PingFang SC','Hiragino Sans GB',sans-serif">签名 / LOGO</text></svg>
+      </div>
+
+      <div id="section5" class="absolute inset-0 z-20" style="opacity:0; pointer-events:none; transform:translateY(100%); will-change:transform;"></div>
+    
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      /* The film always opens on its first frame. Left to the browser, a
+         reload after the deck has taken over comes back at the very bottom,
+         where no text is on screen and there is nothing left to scroll down
+         to: the page looks frozen. */
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      window.scrollTo(0, 0);
+      window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
+      var VIDEO_URL = 'hero-scroll.mp4';
+      var MP4BOX_CDN = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js';
+      var LERP_TAU = 10;
+      var SNAP = 0.002;
+      var LRU_MAX = 28;
+      var LEAD = 20;
+      var WATCHDOG_MS = 45000;
+      /* The resting still is a cut-out of frame 0, so it may only show while
+         the clip is still on frame 0. Its fade follows the smoothed video
+         time, not the scroll progress: it is gone within the first frames,
+         before the figure has moved. Tied to the scroll, it was still half
+         visible at 0.6s of playback and ghosted over a frame it no longer
+         matched. */
+      var STILL_FADE = 0.12;
+      var lastStill = '';
+      var lastTitle = '';
+      var lastTitleY = '';
+      var heroScroll = 1;
+
+      /* ---------- scroll video ---------- */
+      var section = document.getElementById('heroSection');
+      var video = document.getElementById('scrollVideo');
+      var canvas = document.getElementById('scrollCanvas');
+      var ctx = canvas.getContext('2d', { alpha: false });
+      var heroOverlay = document.getElementById('heroOverlay');
+      var heroContent = document.getElementById('heroContent');
+      var sectionEls = [
+        { el: document.getElementById('section2'), index: 1 },
+        { el: document.getElementById('section3'), index: 2 },
+        { el: document.getElementById('section4'), index: 3 },
+        { el: document.getElementById('section5'), index: 4 }
+      ];
+
+      var targetTime = 0;
+      var currentTime = 0;
+      var duration = 0;
+      var progress = 0;
+      var rafId = 0;
+      var lastNow = performance.now();
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var bank = {
+        frames: [],
+        lru: new Map(),
+        drawnIndex: -1,
+        ready: false,
+        reverted: false,
+        painted: false
+      };
+
+      function nearestIndex(frames, t) {
+        var us = t * 1e6;
+        var lo = 0;
+        var hi = frames.length - 1;
+        while (lo < hi) {
+          var m = (lo + hi) >> 1;
+          if (frames[m].ts < us) lo = m + 1;
+          else hi = m;
+        }
+        return lo;
+      }
+
+      function warmLRU(i) {
+        var frames = bank.frames;
+        var lru = bank.lru;
+        for (var k = -1; k <= 2; k++) {
+          var j = i + k;
+          if (j < 0 || j >= frames.length || lru.has(j)) continue;
+          lru.set(j, null);
+          (function (idx) {
+            createImageBitmap(frames[idx].blob).then(function (bm) {
+              lru.set(idx, bm);
+              if (lru.size > LRU_MAX) {
+                var it = lru.keys();
+                for (var n = 0; n < lru.size - LRU_MAX; n++) {
+                  var key = it.next().value;
+                  var old = lru.get(key);
+                  if (old && old.close) old.close();
+                  lru.delete(key);
+                }
+              }
+            }).catch(function () { lru.delete(idx); });
+          })(j);
+        }
+      }
+
+      /* ---------- text roll ----------
+         Every block is a full-screen layer that comes in from below the
+         bottom edge, crosses the stage at one steady speed and leaves
+         through the top edge. It never stops while it is on screen, and the
+         stage clips it at both edges. The blocks share one speed, so each
+         one gets a share of the film proportional to the distance it has to
+         cover: the stage height plus its own height. */
+      var ROLL_FROM = 0.12;
+      var ROLL_TO = 1;
+      var roll = [];
+
+      function measureRoll() {
+        var stage = section.querySelector('.sticky');
+        var stageTop = stage ? stage.getBoundingClientRect().top : 0;
+        var vh = window.innerHeight;
+        var total = 0;
+        var items = [];
+        for (var i = 0; i < sectionEls.length; i++) {
+          var el = sectionEls[i].el;
+          var kept = el.style.transform;
+          el.style.transform = 'none';
+          var top = Infinity;
+          var bottom = -Infinity;
+          for (var c = 0; c < el.children.length; c++) {
+            var r = el.children[c].getBoundingClientRect();
+            if (!r.width && !r.height) continue;
+            if (r.top < top) top = r.top;
+            if (r.bottom > bottom) bottom = r.bottom;
+          }
+          el.style.transform = kept;
+          if (bottom <= top) continue;
+          top -= stageTop;
+          bottom -= stageTop;
+          items.push({ el: el, enter: vh - top, exit: -bottom, travel: (vh - top) + bottom });
+          total += (vh - top) + bottom;
+        }
+        var at = ROLL_FROM;
+        var span = ROLL_TO - ROLL_FROM;
+        for (var k = 0; k < items.length; k++) {
+          var share = total > 0 ? items[k].travel / total : 1 / items.length;
+          items[k].from = at;
+          at += span * share;
+          items[k].to = at;
+          items[k].el.style.opacity = '1';
+          items[k].el.style.pointerEvents = 'none';
+        }
+        roll = items;
+      }
+
+      function applyPositions(p) {
+        heroScroll = Math.max(0, 1 - p * 8);
+        for (var i = 0; i < roll.length; i++) {
+          var item = roll[i];
+          var span = item.to - item.from;
+          var local = span > 0 ? (p - item.from) / span : 1;
+          if (local < 0) local = 0;
+          else if (local > 1) local = 1;
+          var y = item.enter + (item.exit - item.enter) * local;
+          item.el.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+        }
+      }
+
+      function measure() {
+        var rect = section.getBoundingClientRect();
+        var start = window.scrollY + rect.top;
+        var end = start + section.offsetHeight - window.innerHeight;
+        return { start: start, end: end };
+      }
+
+      var bounds = measure();
+      measureRoll();
+
+      function updateProgress() {
+        if (!duration) return;
+        var scroll = window.scrollY;
+        var p = (scroll - bounds.start) / (bounds.end - bounds.start);
+        p = Math.max(0, Math.min(1, p));
+        progress = p;
+        targetTime = p * duration;
+        applyPositions(p);
+      }
+
+      function drawFromBank(t) {
+        if (!bank.ready || bank.frames.length === 0) return;
+        var i = nearestIndex(bank.frames, t);
+        var bm = bank.lru.get(i);
+        if (bm && i !== bank.drawnIndex) {
+          ctx.drawImage(bm, 0, 0, canvas.width, canvas.height);
+          bank.drawnIndex = i;
+          if (!bank.painted && !bank.reverted) {
+            bank.painted = true;
+            canvas.style.opacity = '1';
+          }
+        }
+        warmLRU(i);
+      }
+
+      function render(now) {
+        var dt = Math.min(0.1, (now - lastNow) / 1000);
+        lastNow = now;
+        if (reduced) {
+          currentTime = 0;
+        } else {
+          var smoothing = 1 - Math.exp(-dt * LERP_TAU);
+          currentTime += (targetTime - currentTime) * smoothing;
+          if (Math.abs(targetTime - currentTime) < SNAP) currentTime = targetTime;
+        }
+        var stillAlpha = currentTime >= STILL_FADE ? 0 : 1 - currentTime / STILL_FADE;
+        var stillStr = stillAlpha.toFixed(3);
+        if (stillStr !== lastStill) {
+          lastStill = stillStr;
+          heroOverlay.style.opacity = stillStr;
+        }
+        /* The title belongs to the resting still: it sits behind the cut-out,
+           so it leaves with it. Left on its own scroll-driven fade, it would
+           be drawn across the figure's face once the cut-out is gone. */
+        var titleStr = (heroScroll * stillAlpha).toFixed(3);
+        if (titleStr !== lastTitle) {
+          lastTitle = titleStr;
+          heroContent.style.opacity = titleStr;
+        }
+        var titleY = 'translateY(' + ((1 - heroScroll) * -30).toFixed(2) + '%)';
+        if (titleY !== lastTitleY) {
+          lastTitleY = titleY;
+          heroContent.style.transform = titleY;
+        }
+        if (bank.ready) {
+          drawFromBank(currentTime);
+        } else if (video && !video.seeking && Math.abs(video.currentTime - currentTime) > 0.01) {
+          try { video.currentTime = currentTime; } catch (e) {}
+        }
+        rafId = requestAnimationFrame(render);
+      }
+
+      function onLoaded() {
+        duration = video.duration;
+        bounds = measure();
+        updateProgress();
+        rafId = requestAnimationFrame(render);
+      }
+
+      video.pause();
+      video.addEventListener('loadedmetadata', onLoaded);
+      if (video.readyState >= 1) onLoaded();
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      function remeasure() {
+        bounds = measure();
+        measureRoll();
+        updateProgress();
+      }
+      window.addEventListener('resize', remeasure, { passive: true });
+      window.addEventListener('load', remeasure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+      if (typeof ResizeObserver === 'function') {
+        var rollObserver = new ResizeObserver(remeasure);
+        for (var ri = 0; ri < sectionEls.length; ri++) {
+          for (var rc = 0; rc < sectionEls[ri].el.children.length; rc++) {
+            rollObserver.observe(sectionEls[ri].el.children[rc]);
+          }
+        }
+      }
+
+      /* ---------- auto play ----------
+         One click runs the whole film at a constant speed: the scroll covers
+         the remaining share of the range in that same share of a fixed
+         12 second run, with the track playing underneath. A takeover (wheel,
+         touch, key or the button) only pauses it; after two idle seconds it
+         carries on from wherever the page was left, so a stray touch can
+         never strand the run. It always ends the same way: a short hold,
+         then the deck fades in over the last frame. The deck is loaded into
+         a hidden frame while the film plays, so nothing blank sits between
+         the two; if that frame is not ready in time it falls back to a
+         plain navigation. */
+      var NEXT_URL = '手机演唱会版/index.html';  /* 首屏播完接的正文 */
+      var HOLD_MS = 1200;
+      var PLAY_MS = 12000;
+      var IDLE_MS = 2000;
+      var autoBtn = document.getElementById('autoPlayBtn');
+      var autoRaf = 0;
+      var autoPlaying = false;
+      var autoStarted = false;
+      var idleTimer = 0;
+      var deckFrame = null;
+      var deckReady = false;
+
+      /* 背景乐从首屏一路放进正文不断:首屏里大声,正文淡入后压小当底 */
+      var BGM_VOL = 1;
+      var DECK_VOL = 0.22;
+      var bgm = document.getElementById('bgm');
+      bgm.volume = 0;
+      var fadeTok = 0;
+
+      function fadeBgm(to, ms) {
+        var from = bgm.volume;
+        var t0 = performance.now();
+        var my = ++fadeTok;
+        function step(now) {
+          if (my !== fadeTok) return;
+          var k = Math.min(1, (now - t0) / ms);
+          bgm.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+          if (k < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function setAutoLabel() {
+        autoBtn.textContent = autoPlaying ? '❚❚ 暂停' : '▶ 自动播放';
+      }
+
+      function prepareDeck() {
+        deckFrame = document.createElement('iframe');
+        deckFrame.src = NEXT_URL;
+        deckFrame.title = '正文';
+        deckFrame.allow = 'fullscreen';
+        deckFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9998;opacity:0;pointer-events:none;background:#F8F8F6';
+        deckFrame.addEventListener('load', function () { deckReady = true; });
+        document.body.appendChild(deckFrame);
+      }
+
+      function showDeck() {
+        if (!deckFrame || !deckReady) { window.location.href = NEXT_URL; return; }
+        var nav = document.querySelector('nav');
+        if (nav) nav.style.visibility = 'hidden';
+        deckFrame.style.transition = 'opacity .6s ease';
+        deckFrame.style.pointerEvents = 'auto';
+        /* Flush the style first, so the fade starts without waiting for an
+           animation frame: a tab in the background gets no frames, and the
+           page would be left locked with nothing on screen. */
+        void deckFrame.offsetWidth;
+        deckFrame.style.opacity = '1';
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        try { deckFrame.contentWindow.focus(); } catch (e) {}
+        /* Never leave the page locked on an empty frame: if the deck has not
+           actually come up, hand the whole window to it instead. */
+        setTimeout(function () {
+          var up = false;
+          try {
+            up = getComputedStyle(deckFrame).opacity === '1'
+              && deckFrame.contentDocument.readyState === 'complete';
+          } catch (e) { up = true; }
+          if (up) return;
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          window.location.href = NEXT_URL;
+        }, 2000);
+      }
+
+      /* 正文装在内嵌框里:每 0.25 秒把背景乐放到第几秒报给它,让它踩拍;
+         它放有声视频、试听歌或按 B 时发 play / pause 回来 */
+      setInterval(function () {
+        if (deckFrame && deckFrame.contentWindow) deckFrame.contentWindow.postMessage({ bgmSync: 1, t: bgm.currentTime, playing: !bgm.paused }, '*');
+      }, 250);
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d || !d.bgmCmd || !deckFrame || e.source !== deckFrame.contentWindow) return;
+        if (d.bgmCmd === 'play') {
+          var p = bgm.play(); if (p && p.catch) p.catch(function () {});
+          fadeBgm(DECK_VOL, 800);
+        } else if (d.bgmCmd === 'pause') {
+          fadeBgm(0, 400);
+          var tok = fadeTok;
+          setTimeout(function () { if (tok === fadeTok) bgm.pause(); }, 450);
+        }
+      });
+
+      function handOver() {
+        autoStarted = false;
+        /* 不停歌:接着放,循环,正文淡入时把音量压小 */
+        bgm.loop = true;
+        if (bgm.paused) {
+          try { bgm.currentTime = 0; } catch (e) {}
+          var pl = bgm.play(); if (pl && pl.catch) pl.catch(function () {});
+        }
+        fadeBgm(DECK_VOL, 2500);
+        if (document.hidden) {
+          /* Nobody is looking yet. Wait until the tab is on screen, so the
+             lock and the deck arrive together. */
+          document.addEventListener('visibilitychange', function onShow() {
+            if (document.hidden) return;
+            document.removeEventListener('visibilitychange', onShow);
+            showDeck();
+          });
+          return;
+        }
+        showDeck();
+      }
+
+      function finishAuto() {
+        autoPlaying = false;
+        autoStarted = false;
+        setAutoLabel();
+        setTimeout(handOver, HOLD_MS);
+      }
+
+      function pauseAuto() {
+        if (!autoPlaying) return;
+        autoPlaying = false;
+        cancelAnimationFrame(autoRaf);
+        setAutoLabel();
+        fadeBgm(0, 250);
+        setTimeout(function () { bgm.pause(); }, 280);
+      }
+
+      function runAuto(resume) {
+        var b = measure();
+        var from = window.scrollY;
+        if (from >= b.end - 2) {
+          if (resume) { finishAuto(); return; }
+          window.scrollTo(0, b.start);
+          from = b.start;
+        }
+        var ms = Math.max(1, (b.end - from) / (b.end - b.start) * PLAY_MS);
+        var t0 = performance.now();
+        autoPlaying = true;
+        autoStarted = true;
+        setAutoLabel();
+        try {
+          if (!resume || from <= b.start + 2) bgm.currentTime = 0;
+          var playing = bgm.play();
+          if (playing && playing.catch) playing.catch(function () {});
+          fadeBgm(BGM_VOL, 500);
+        } catch (e) {}
+        if (!deckFrame) prepareDeck();
+        function step(now) {
+          if (!autoPlaying) return;
+          var k = Math.min(1, (now - t0) / ms);
+          window.scrollTo(0, from + (b.end - from) * k);
+          if (k < 1) { autoRaf = requestAnimationFrame(step); return; }
+          finishAuto();
+        }
+        autoRaf = requestAnimationFrame(step);
+      }
+
+      function takeover() {
+        if (!autoStarted) return;
+        pauseAuto();
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(function () {
+          if (autoStarted && !autoPlaying) runAuto(true);
+        }, IDLE_MS);
+      }
+
+      autoBtn.addEventListener('click', function () {
+        if (!autoStarted) { runAuto(false); return; }
+        if (autoPlaying) { takeover(); return; }
+        clearTimeout(idleTimer);
+        runAuto(true);
+      });
+      ['wheel', 'touchmove', 'keydown'].forEach(function (type) {
+        window.addEventListener(type, takeover, { passive: true });
+      });
+
+      function loadMP4Box() {
+        if (window.MP4Box) return Promise.resolve(window.MP4Box);
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.src = MP4BOX_CDN;
+          script.onload = function () { resolve(window.MP4Box); };
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+
+      var buildAborted = false;
+
+      function buildFrameBank(soft) {
+        if (reduced || buildAborted) return;
+        if (typeof VideoDecoder === 'undefined') return;
+
+        loadMP4Box().then(function (MP4BoxLib) {
+          if (!MP4BoxLib || buildAborted) return;
+
+          var settled = false;
+          var watchdog = setTimeout(function () { revert(); finish(); }, WATCHDOG_MS);
+
+          function finish() {
+            if (settled) return;
+            settled = true;
+            clearTimeout(watchdog);
+          }
+
+          function revert() {
+            if (settled) return;
+            bank.reverted = true;
+            bank.ready = false;
+            canvas.style.opacity = '0';
+            finish();
+          }
+
+          function failDecode() {
+            if (settled) return;
+            if (!soft) {
+              settled = true;
+              clearTimeout(watchdog);
+              bank.frames.length = 0;
+              bank.lru.clear();
+              bank.drawnIndex = -1;
+              buildFrameBank(true);
+              return;
+            }
+            revert();
+          }
+
+          var offscreen = document.createElement('canvas');
+          var octx = null;
+          var chain = Promise.resolve();
+          var samples = [];
+          var cnt = 0;
+          var waiters = [];
+
+          function tickDone() {
+            cnt++;
+            for (var i = waiters.length - 1; i >= 0; i--) {
+              if (cnt >= waiters[i].n) {
+                waiters[i].res();
+                waiters.splice(i, 1);
+              }
+            }
+          }
+
+          function until(n) {
+            if (cnt >= n) return Promise.resolve();
+            return new Promise(function (res) { waiters.push({ n: n, res: res }); });
+          }
+
+          var file;
+          try { file = MP4BoxLib.createFile(); } catch (e) { return revert(); }
+
+          var decoder = new VideoDecoder({
+            output: function (vf) {
+              var ts = vf.timestamp;
+              chain = chain.then(function () {
+                if (bank.reverted) { vf.close(); tickDone(); return; }
+                if (!octx) {
+                  offscreen.width = vf.codedWidth || 1280;
+                  offscreen.height = vf.codedHeight || 720;
+                  octx = offscreen.getContext('2d', { alpha: false });
+                }
+                octx.drawImage(vf, 0, 0, offscreen.width, offscreen.height);
+                vf.close();
+                return new Promise(function (res) {
+                  offscreen.toBlob(function (blob) {
+                    if (blob && !bank.reverted) bank.frames.push({ ts: ts, blob: blob });
+                    tickDone();
+                    res();
+                  }, 'image/webp', 0.82);
+                });
+              });
+            },
+            error: function () { failDecode(); }
+          });
+
+          function getDescription(track) {
+            var trak = file.getTrackById(track.id);
+            var entries = trak.mdia.minf.stbl.stsd.entries;
+            var DS = MP4BoxLib.DataStream || window.DataStream;
+            for (var i = 0; i < entries.length; i++) {
+              var box = entries[i].avcC || entries[i].hvcC || entries[i].vpcC || entries[i].av1C;
+              if (box) {
+                var stream = new DS(undefined, 0, DS.BIG_ENDIAN);
+                box.write(stream);
+                return new Uint8Array(stream.buffer, 8);
+              }
+            }
+            return null;
+          }
+
+          file.onError = function () { revert(); };
+
+          file.onReady = function (info) {
+            var track = info.videoTracks && info.videoTracks[0];
+            if (!track) return revert();
+            var desc = getDescription(track);
+            var cfg = {
+              codec: track.codec,
+              codedWidth: track.video.width,
+              codedHeight: track.video.height
+            };
+            if (desc) cfg.description = desc;
+            if (soft) cfg.hardwareAcceleration = 'prefer-software';
+            try { decoder.configure(cfg); } catch (e) { return failDecode(); }
+            file.setExtractionOptions(track.id, null, { nbSamples: Infinity });
+            file.start();
+          };
+
+          file.onSamples = function (_id, _user, list) {
+            for (var i = 0; i < list.length; i++) samples.push(list[i]);
+          };
+
+          function pump() {
+            var i = 0;
+            function step() {
+              if (bank.reverted) return Promise.resolve();
+              while (i < samples.length) {
+                var s = samples[i];
+                try {
+                  decoder.decode(new EncodedVideoChunk({
+                    type: s.is_sync ? 'key' : 'delta',
+                    timestamp: s.cts * 1e6 / s.timescale,
+                    duration: s.duration * 1e6 / s.timescale,
+                    data: s.data
+                  }));
+                } catch (e) {
+                  failDecode();
+                  return Promise.resolve();
+                }
+                i++;
+                if (i - cnt > LEAD) return until(i - LEAD).then(step);
+              }
+              return Promise.resolve();
+            }
+            return step();
+          }
+
+          fetch(VIDEO_URL)
+            .then(function (r) {
+              if (!r.ok) throw new Error('http ' + r.status);
+              return r.arrayBuffer();
+            })
+            .catch(function () { revert(); return null; })
+            .then(function (buf) {
+              if (!buf || bank.reverted) return;
+              try {
+                buf.fileStart = 0;
+                file.appendBuffer(buf);
+                file.flush();
+              } catch (e) { return revert(); }
+              if (!samples.length) return revert();
+
+              pump()
+                .then(function () { return bank.reverted ? null : decoder.flush(); })
+                .then(function () { return chain; })
+                .then(function () {
+                  if (bank.reverted || !bank.frames.length) return finish();
+                  bank.frames.sort(function (a, b) { return a.ts - b.ts; });
+                  var i0 = nearestIndex(bank.frames, currentTime);
+                  return createImageBitmap(bank.frames[i0].blob).then(function (bm) {
+                    if (bank.reverted) return;
+                    bank.lru.set(i0, bm);
+                    bank.ready = true;
+                    drawFromBank(currentTime);
+                  }).then(finish);
+                })
+                .catch(function () { failDecode(); });
+            });
+        }).catch(function () {});
+      }
+
+      function startBuild() {
+        if (duration > 0) buildFrameBank(false);
+        else video.addEventListener('loadedmetadata', function () { buildFrameBank(false); }, { once: true });
+      }
+
+      if (document.readyState === 'complete') startBuild();
+      else window.addEventListener('load', startBuild, { once: true });
+    })();
+  </script>
+</body>
+</html>

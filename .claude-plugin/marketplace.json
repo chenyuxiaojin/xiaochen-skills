@@ -94,6 +94,11 @@
       "name": "cyxj-deeper",
       "description": "深度版：动手前按四问（顶尖的人会多做什么/最原始的材料/具体方法工具/外部裁判）把任务挖深，重写成更深而不是更大的版本，确认后再执行",
       "source": "./plugins/cyxj-deeper"
+    },
+    {
+      "name": "cyxj-tian",
+      "description": "提案网页:滚动人物视频首屏 + 整场在 3D 手机里演的正文(歌单、踩拍、数据动效图表、点开有声视频)+ 自动验收 + 一键打交付包,附去客户化的可运行骨架和动效库",
+      "source": "./plugins/cyxj-tian"
     }
   ]
 }

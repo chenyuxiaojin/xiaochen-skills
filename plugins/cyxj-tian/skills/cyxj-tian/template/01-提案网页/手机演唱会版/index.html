@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MAIN LIVE · 提案正文(手机演唱会版)</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!--
+  手机演唱会版:整场都在一部手机里演。18 页编成一张歌单。
+  每页 = 一个 <section class="slide">:
+    · 里面的 .app 是这一页手机屏幕里的内容,启动时被搬进手机;
+    · 其余是手机外面的内容(标题、飞出来的卡片、图表)。
+    · data-pose="x y 缩放 左右转 上下转 平面转" 是手机的位置;data-pose2 表示第 2 步起换位置。
+    · .s[data-s=n] 第 n 步出现;data-until=m 到第 m 步后消失。
+    · .pane[data-p=n] 是屏幕里的分屏,第 n 步起切到它。
+  素材路径:视频读 ../../02-讲稿素材/,歌读 assets/audio/,背景乐读 ../bgm.mp3,整个项目文件夹一起带走。
+  缺素材时在项目根目录跑 zsh 造占位素材.sh,缺哪个补哪个(灰底 + 文件名),已有的不动。
+-->
+<div id="studio"><div class="lamp"></div><div class="floor"></div></div>
+<canvas id="wallfx"></canvas>
+
+<div id="viewport"><div id="stage" data-giant="name">
+
+  <div id="giant"><span class="w lt">MA</span><span class="w rt">IN</span><span class="no" id="giantNo">01</span></div>
+
+  <!-- 顶上的歌单字幕 -->
+  <div id="setbar">
+    <div class="l"><span class="live"><i></i>MAIN LIVE</span><span id="beatDot"></span><span id="bpm" class="num"></span></div>
+    <div class="c"><div id="songLine"></div><div id="trackLine"></div></div>
+    <div class="r"><button class="pill" id="bgmBtn" title="B 键">♪ 背景乐 · 静音踩拍</button><button class="pill" id="fsBtn" title="F 键">⛶ 全屏</button><button class="pill" id="tocBtn" title="M 键">☰ 歌单</button></div>
+  </div>
+
+  <!-- 底部:AI 流水线 -->
+  <div id="pipe">
+    <span class="lbl"><b>AI</b> 流水线</span>
+    <span class="n" data-k="hot" data-go="p-live"><i></i>盯热点</span><span class="ar"></span>
+    <span class="n" data-k="chai" data-go="p-hot"><i></i>拆爆款</span><span class="ar"></span>
+    <span class="n" data-k="bian" data-go="p-listen"><i></i>编曲</span><span class="ar"></span>
+    <span class="n" data-k="mv" data-go="p-ours"><i></i>批量出 MV</span><span class="ar"></span>
+    <span class="n" data-k="fa" data-go="p-ours" data-step="3"><i></i>自动发布</span><span class="ar"></span>
+    <span class="n" data-k="qie" data-go="p-live" data-step="3"><i></i>切直播</span><span class="ar"></span>
+    
+    <span class="n" data-k="fu" data-go="p-plan" data-step="3"><i></i>做复盘</span><span class="ar"></span>
+    <span class="n" data-k="cha" data-go="p-law"><i></i>查重 · 标注</span>
+    <span class="loop">↻ 回到盯热点</span>
+  </div>
+  <div id="pageNo" class="num"></div>
+
+  <!-- 手机 -->
+  <div id="rig">
+    <div id="sway"><div id="bob">
+      <div id="phone"><i class="btn b1"></i><i class="btn b2"></i><i class="btn b3"></i>
+        <div id="screen"><div class="island"></div><div class="sbar"><span>19:00</span><span>5G ▮▮▮</span></div><div id="glare"></div></div>
+      </div>
+    </div></div>
+  </div>
+
+<!-- =================== 第一首 · 他是谁 =================== -->
+
+<section class="slide" id="p-card" data-song="1" data-title="名片" data-score="② 定位" data-pose="0 0 1 -6 0 0" data-giant="name">
+  <div class="app app-dy">
+    <div class="pane" data-p="0" data-dark="1"><div class="scroller"><div class="rail pad" id="dyRail"><img class="shot" src="../../02-讲稿素材/1-主角介绍/音乐平台主页.png" alt="主角音乐平台主页截图" /></div></div></div>
+    <!-- 第 2 层:换成主角自己的抖音主页(这页只讲主角本人) -->
+    <div class="pane" data-p="2" data-dark="1"><div class="scroller"><div class="rail pad"><img class="shot" src="../../02-讲稿素材/1-主角介绍/抖音主页.png" alt="主角抖音主页截图" /></div></div></div>
+  </div>
+  <div class="abs" style="left:70px;top:318px;width:400px">
+    <div class="kick s" data-s="0">Track 01 · 他是谁</div>
+    <div class="name s fade" data-s="0" id="typeName" data-name="主角名"></div>
+    <div class="s" data-s="0" style="font:800 20px var(--hel);letter-spacing:.18em;margin-top:10px;color:rgba(10,10,10,.7)">艺名 · MAIN</div>
+    <div class="tags">
+      <span class="chip blk s pop" data-s="1">平台认证身份</span>
+      <span class="chip s pop" data-s="1">歌手</span><span class="chip s pop" data-s="1">作词</span>
+      <span class="chip s pop" data-s="1">作曲</span><span class="chip s pop" data-s="1">编曲</span>
+    </div>
+    <p class="punch s" data-s="1" style="margin-top:22px">词、曲、编、唱,<em>一个人全包</em></p>
+  </div>
+  <div class="abs card s right" data-s="1" style="left:830px;top:318px;width:380px">
+    <div class="kick" style="margin-bottom:4px">主角自己的两个主页 · 截图 <span class="tag-ex">示例</span></div>
+    <div class="bars" style="--lw:96px;--vw:70px">
+      <div class="row"><span>抖音获赞</span><div class="tr"><i data-beat style="--v:100%"></i></div><em class="num">10 万</em></div>
+      <div class="row"><span>抖音粉丝</span><div class="tr"><i data-beat style="--v:20%"></i></div><em class="num">2 万</em></div>
+      <div class="row"><span>平台粉丝</span><div class="tr"><i class="b" data-beat style="--v:10%"></i></div><em class="num">1 万</em></div>
+    </div>
+    <p class="note" style="margin-top:6px">示例数字 · 换成主角主页截图上的真实数据</p>
+  </div>
+  <div class="abs s right" data-s="2" style="left:830px;top:540px;width:380px">
+    <div class="credit" style="font-size:22px;line-height:1.5">这是主角自己的抖音号</div>
+    <div class="credit small" style="opacity:.92">手机里是主角的抖音主页截图</div>
+  </div>
+</section>
+
+<section class="slide" id="p-albums" data-song="1" data-title="作品量" data-score="④ 作品小样 · ② 定位" data-pose="0 0 .94 0 0 0" data-pose1="0 0 .94 -14 0 0">
+  <div class="app">
+    <!-- 第 0 层:音乐平台歌曲列表下滑录屏(竖屏) -->
+    <div class="pane" data-p="0" data-dark="1" data-video="../../02-讲稿素材/1-主角介绍/歌曲列表录屏.mp4" data-title="主角的歌曲列表(录屏)">
+      <video muted loop playsinline preload="none" poster="assets/posters/歌曲列表录屏.jpg" data-src="../../02-讲稿素材/1-主角介绍/歌曲列表录屏.mp4"></video>
+      <span class="playhint">点开放大 ▶</span>
+    </div>
+    <div class="pane" data-p="1" data-dark="1" data-video="../../02-讲稿素材/1-主角介绍/音乐平台主页录屏.mp4" data-title="主角的音乐平台主页(录屏)">
+      <video muted loop playsinline preload="none" poster="assets/posters/音乐平台主页录屏.jpg" data-src="../../02-讲稿素材/1-主角介绍/音乐平台主页录屏.mp4"></video>
+      <span class="playhint">点开放大 ▶</span>
+    </div>
+  </div>
+  <div class="inrig" id="orbit"><div class="ring" id="ring"></div></div>
+  <div class="abs" style="left:64px;top:150px;width:330px">
+    <div class="kick s" data-s="0">Track 02 · 作品量</div>
+    <div class="h1 s" data-s="0" style="font-size:44px">音乐平台上,<br/>已经发了</div>
+    <div class="s" data-s="0" style="display:flex;align-items:flex-end;gap:10px;margin-top:14px"><span class="num" id="albumNum" style="font:900 92px 'Helvetica Neue';letter-spacing:-.04em;line-height:.8">0</span><span style="font-size:26px;font-weight:800">张专辑</span></div>
+    <div class="cells s" data-s="0" id="albumCells" data-n="24"></div>
+    <p class="note s" data-s="0" style="margin-top:12px">一格 = 一张专辑 · 张数改上面的 data-n <span class="tag-ex">示例</span></p>
+  </div>
+  <div class="abs s right" data-s="1" style="left:930px;top:190px;width:290px">
+    <div class="credit" style="font-size:20px;line-height:1.5">音乐平台主页 · 专辑 24 张(示例)</div>
+    <div class="credit small" style="margin-top:6px;opacity:.95">粉丝 0000 人 · 写一句主页上看得到的事实</div>
+  </div>
+</section>
+
+<section class="slide" id="p-tour" data-song="1" data-title="舞台经验" data-score="② 定位 · ⑤ 落地" data-pose="0 0 .96 8 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="map">
+      <div class="grid"></div>
+      <!-- 示意路线(比如一条河 / 一条高铁线);城市点按经纬度等比放,left/top 是手机屏幕里的像素坐标。
+           data-c 是城市名,右边演出清单 li 的 data-c 写这一场在哪(多城用逗号隔开),跟拍按顺序点亮 -->
+      <svg class="river" viewBox="0 0 266 566"><path d="M-10 222 C30 214 52 206 67 204 S96 202 112 194 S168 166 210 148 S250 136 280 132"/></svg>
+      <div class="head">主角 · 演出足迹<small>城市 1 · 城市 2 · 城市 3 · 城市 4 · 城市 5 · 全国</small></div>
+      <div class="pin" data-c="城市 1" style="left:112px;top:194px"><span>城市 1</span></div>
+      <div class="pin" data-c="城市 2" style="left:67px;top:204px"><span>城市 2</span></div>
+      <div class="pin" data-c="城市 3" style="left:84px;top:269px"><span>城市 3</span></div>
+      <div class="pin" data-c="城市 4" style="left:210px;top:148px"><span>城市 4</span></div>
+      <div class="pin" data-c="城市 5" style="left:195px;top:383px"><span>城市 5</span></div>
+      <div class="pin wide" data-c="全国" style="left:44px;top:350px"><span>巡回 · 全国</span></div>
+      <div class="sheet" id="tourSheet"></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:150px;width:400px">
+    <div class="kick s" data-s="0">Track 03 · 舞台经验</div>
+    <div class="h1 s" data-s="0">这些舞台,<br/><em>他都站过</em></div>
+    <p class="lead s" data-s="0"><span style="color:var(--ink)">●</span> 演出嘉宾　<span style="color:var(--blue)">■</span> 个人演出</p>
+    <div class="s" data-s="1" style="margin-top:18px">
+      <div class="note">8 站里</div>
+      <div style="display:flex;height:16px;border-radius:8px;overflow:hidden;width:330px;margin-top:6px"><i class="seg" style="background:var(--ink);width:0;transition:width .9s var(--ease)" data-w="75%"></i><i class="seg" style="background:var(--blue);width:0;transition:width .9s var(--ease) .3s" data-w="25%"></i></div>
+      <div style="display:flex;justify-content:space-between;width:330px;font-size:13px;font-weight:700;margin-top:5px"><span>6 次演出嘉宾</span><span style="color:var(--blue-ink)">2 次个人演出</span></div>
+    </div>
+    <p class="punch s" data-s="2" style="margin-top:26px">起号那天起,<br/>就接得住<em>线下专场</em></p>
+  </div>
+  <ul class="abs stops s right" data-s="1" style="left:850px;top:140px;width:370px">
+    <li data-i="0" data-c="城市 5"><i></i>演出 1 · 音乐节名称<span>城市 5 · 演出嘉宾</span></li>
+    <li data-i="1" data-c="城市 1"><i></i>演出 2 · 音乐节名称<span>城市 1 · 演出嘉宾</span></li>
+    <li data-i="2" data-c="城市 5"><i></i>演出 3 · 活动名称<span>城市 5 · 演出嘉宾</span></li>
+    <li data-i="3" data-c="城市 2"><i></i>演出 4 · 音乐节名称<span>城市 2 · 演出嘉宾</span></li>
+    <li data-i="4" data-c="全国"><i></i>演出 5 · 巡回活动<span>全国 · 固定嘉宾</span></li>
+    <li class="solo" data-i="5" data-c="城市 1"><i></i>「专场名 A」个人巡演<span>城市 1 · 个人演出</span></li>
+    <li class="solo" data-i="6" data-c="城市 5,城市 1"><i></i>「专场名 B」双城专场<span>城市 5 · 城市 1 · 个人演出</span></li>
+    <li data-i="7" data-c="城市 4,城市 3"><i></i>演出 8 · 音乐节名称<span>城市 4 · 城市 3 · 演出嘉宾</span></li>
+  </ul>
+  <!-- 演出现场两条(横屏):静音循环,点开放大有声 -->
+  <div class="abs s right" data-s="2" style="left:830px;top:418px;width:400px">
+    <div class="note" style="margin-bottom:6px">演出现场 · 点开有声</div>
+    <div class="tourvids">
+      <div class="hit" data-video="../../02-讲稿素材/1-主角介绍/演出现场1-横屏.mp4" data-title="演出现场 · 片段 1" data-credit="主角演出现场"><video muted loop playsinline preload="none" poster="assets/posters/演出现场1-横屏.jpg" data-src="../../02-讲稿素材/1-主角介绍/演出现场1-横屏.mp4"></video><span class="playhint" style="top:6px;right:6px">点开 ▶</span></div>
+      <div class="hit" data-video="../../02-讲稿素材/1-主角介绍/演出现场2-横屏.mp4" data-title="演出现场 · 台下视角" data-credit="主角演出现场"><video muted loop playsinline preload="none" poster="assets/posters/演出现场2-横屏.jpg" data-src="../../02-讲稿素材/1-主角介绍/演出现场2-横屏.mp4"></video><span class="playhint" style="top:6px;right:6px">点开 ▶</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="p-listen" data-song="1" data-title="未发歌曲试听" data-score="④ 作品小样 · ① AI 用法" data-pipe="bian" data-pose="0 0 1 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="player" id="player">
+      <div class="disc"><div class="vin"><div class="lbl"><b>MAIN</b><small>主角 · 未发歌曲</small></div></div><i class="sheen"></i><i class="hole"></i><div class="arm"><i class="pivot"></i><i class="rod"></i><i class="head"></i></div></div>
+      <canvas id="specIn" width="496" height="112"></canvas>
+      <div class="trk" data-song="歌曲A"><audio preload="metadata" src="assets/audio/歌曲A.mp3"></audio><span class="pb"></span><div style="flex:1"><b>《歌曲 A》</b><small>暖、好跟唱</small><div class="prog"><i></i></div></div><span class="ai aitag">AI 编曲</span></div>
+      <div class="trk" data-song="歌曲B" data-from="8" data-to="20"><audio preload="metadata" src="assets/audio/歌曲B.mp3"></audio><span class="pb"></span><div style="flex:1"><b>《歌曲 B》</b><small>情绪金句型 · 只放副歌</small><div class="prog"><i></i></div></div><span class="ai aitag">AI 编曲</span></div>
+      <div class="trk" data-song="歌曲C"><audio preload="metadata" src="assets/audio/歌曲C.mp3"></audio><span class="pb"></span><div style="flex:1"><b>《歌曲 C》</b><small>张力最强</small><div class="prog"><i></i></div></div><span class="ai aitag">AI 编曲</span></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:150px;width:400px">
+    <div class="kick s" data-s="0">Track 04 · 未发歌曲储备</div>
+    <div class="h1 s" data-s="0">还没发的歌,<br/><em>现在就能听</em></div>
+    <p class="lead s" data-s="0">点手机里的一首,听一段。<br/>声音会溢到影棚墙上。</p>
+    <div class="s" data-s="0" style="margin-top:18px">
+      <div class="li"><b>《歌曲 A》</b> 副歌适合做 15 秒出圈片段</div>
+      <div class="li"><b>《歌曲 B》</b> 副歌一句就戳人</div>
+      <div class="li"><b>《歌曲 C》</b> 留给专场压轴</div>
+    </div>
+  </div>
+  <div class="abs card ink s right" data-s="1" style="left:830px;top:200px;width:390px">
+    <span class="ai">AI 编曲</span>
+    <div class="punch" style="font-size:28px;margin-top:10px;color:#fff">这三首的编曲,<br/>是训练营期间<span style="color:#8cc4fe">用 AI 做的</span></div>
+    <p style="margin-top:10px">词曲是主角原创、真人实唱,AI 帮着把编曲做出来。</p>
+    <button class="pill" data-jump="p-ours" style="margin-top:14px;background:#fff;color:var(--ink);border-color:#fff">看《歌曲 C》AI MV →</button>
+  </div>
+</section>
+
+<!-- =================== 第二首 · 怎么火 =================== -->
+
+<section class="slide" id="p-matrix" data-song="2" data-title="账号矩阵" data-score="③ 内容与传播" data-pipe="qie,fa" data-pose="-70 14 .78 0 0 0">
+  <div class="app">
+    <!-- 主号:照主角真实抖音主页做的界面(头像 avatar、背景 banner、作品封面 c2 c3 t1 到 t6,都在 assets/dy/ 里,取自主角的抖音截图;数字照截图填) -->
+    <div class="pane" data-p="0" data-dark="1"><div class="dyp">
+      <div class="bn"><div class="tb"><span class="add">＋ 添加好友</span><span class="ic">⌕&nbsp;&nbsp;≡</span></div>
+        <div class="who"><div class="av"><img src="assets/dy/avatar.jpg" alt="主角抖音头像"/><i>直播中</i></div>
+          <div class="nm"><b>主角名 <span class="dd">▾</span></b><small><em>V</em>原创音乐人</small><small class="id">抖音号:your_id</small></div></div></div>
+      <div class="sheet">
+        <div class="st"><span><b>10万</b>获赞</span><span><b>90</b>互关</span><span><b>120</b>关注</span><span><b>2万</b>粉丝</span><span class="edit">编辑主页</span></div>
+        <div class="bio">☁ 音乐:主角名 · <b>主号 · 唯一开播 · 每周 5 条</b></div>
+        <div class="tg"><span>所在城市</span><span>原创音乐人</span></div>
+        <div class="tabs"><b>作品 ▾</b><span>日常</span><span>音乐</span><span>推荐</span><span>收藏</span></div>
+        <div class="grid">
+          <div style="background-image:url(assets/dy/c2.jpg)"></div>
+          <div style="background-image:url(assets/dy/c3.jpg)"></div>
+          <div style="background-image:url(assets/dy/t2.jpg)"></div>
+          <div style="background-image:url(assets/dy/t4.jpg)"></div>
+          <div style="background-image:url(assets/dy/t3.jpg)"></div>
+          <div style="background-image:url(assets/dy/t5.jpg)"></div>
+          <div style="background-image:url(assets/dy/t1.jpg)"></div>
+          <div style="background-image:url(assets/dy/t6.jpg)"></div>
+          <div style="background-image:url(assets/posters/直播画面.jpg)"></div>
+        </div>
+      </div>
+      <div class="nav"><span>首页</span><span>朋友</span><span class="plus">+</span><span>消息</span><b>我</b></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:60px;top:76px;width:380px">
+    <div class="kick s" data-s="0">Track 05 · 线上打法</div>
+    <div class="h1 s" data-s="0" style="font-size:33px">分清主次:<em>一个主号</em>,<br/>其他号都往它身上导</div>
+  </div>
+  <div class="abs s" data-s="0" style="left:60px;top:224px;width:340px">
+    <div class="note" style="margin-bottom:8px">多平台同步曝光</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip blk">抖音 · 主阵地</span><span class="chip">小红书 · 同步</span><span class="chip">视频号 · 同步</span></div>
+  </div>
+  <div class="abs s" data-s="0" style="left:470px;top:94px;width:200px;text-align:center"><span class="chip blk">主号 · 唯一开播</span></div>
+  <!-- 作品号:第二部手机,放《歌曲 C》AI MV,下面是这个号主页的封面墙 -->
+  <svg class="abs s fade" data-s="1" style="left:0;top:0;width:1280px;height:720px;overflow:visible"><path class="flow" d="M708 300 C700 300 694 300 688 300" stroke="#2A92FE" stroke-width="3" fill="none"/><path d="M692 293 L680 300 L692 307 Z" fill="#2A92FE"/></svg>
+  <div class="mini subph s fly hit" data-s="1" data-video="../../02-讲稿素材/3-我们的成品/成品MV-横屏.mp4" data-title="作品号 ·《歌曲 C》AI MV" data-credit="画面由 AI 生成 · 主角原创曲 + 真人演唱" style="left:712px;top:132px;--fx:-200px;--fy:0px">
+    <div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/成品MV-横屏.jpg" data-src="../../02-讲稿素材/3-我们的成品/成品MV-横屏.mp4"></video>
+      <div class="side"><i class="a"></i><i>♥</i><i>●●●</i><i>↗</i></div>
+      <div class="cap"><b>@主角 · 作品号</b>《歌曲 C》AI MV<br/><span>画面由 AI 生成</span></div>
+      <span class="playhint" style="top:30px;right:8px">点开有声 ▶</span></div>
+  </div>
+  <div class="abs s right" data-s="1" style="left:706px;top:462px;width:164px;text-align:center">
+    <div style="font-size:15px;font-weight:800">作品号 · AI MV</div>
+    <div class="note" style="font-size:11.5px">每周 2–3 条 · 不用真人出镜</div>
+    <div class="subwall"><i style="background-image:url(assets/posters/成品MV-横屏.jpg)"></i><i style="background-image:url(assets/posters/夜空星座.jpg)"></i><i style="background-image:url(assets/posters/宣纸水墨.jpg)"></i><i style="background-image:url(assets/posters/磁带机.jpg)"></i><i style="background-image:url(assets/posters/手账便签.jpg)"></i><i style="background-image:url(assets/posters/大字卡点.jpg)"></i></div>
+    <div class="note" style="font-size:11px;margin-top:4px">→ 往主号导</div>
+  </div>
+  <!-- 切片号:10 张卡片,素材全来自主号直播 -->
+  <svg class="abs s fade" data-s="2" style="left:0;top:0;width:1280px;height:720px;overflow:visible"><path class="flow" d="M900 128 C800 104 730 120 690 196" stroke="rgba(42,146,254,.75)" stroke-width="2.5" fill="none"/><path d="M688 182 L688 198 L700 190 Z" fill="rgba(42,146,254,.75)"/></svg>
+  <div class="abs s" data-s="2" style="left:906px;top:96px;width:330px"><div style="font-size:18px;font-weight:800">10 个直播切片号</div><div class="note">素材全来自主号直播 · 流量全引回主号</div></div>
+  <div class="slicecards">
+    <div class="scard s pop" data-s="2" style="left:906px;top:150px;transition-delay:0.00s"><i style="background-image:url(assets/dy/t2.jpg);background-position:50% 20%"></i><div><b>主角 · 切片 01</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:1072px;top:150px;transition-delay:0.06s"><i style="background-image:url(assets/dy/t4.jpg);background-position:50% 25%"></i><div><b>主角 · 切片 02</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:906px;top:242px;transition-delay:0.12s"><i style="background-image:url(assets/dy/t1.jpg);background-position:50% 15%"></i><div><b>主角 · 切片 03</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:1072px;top:242px;transition-delay:0.18s"><i style="background-image:url(assets/dy/t3.jpg);background-position:50% 40%"></i><div><b>主角 · 切片 04</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:906px;top:334px;transition-delay:0.24s"><i style="background-image:url(assets/dy/t6.jpg);background-position:50% 50%"></i><div><b>主角 · 切片 05</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:1072px;top:334px;transition-delay:0.30s"><i style="background-image:url(assets/dy/t5.jpg);background-position:50% 60%"></i><div><b>主角 · 切片 06</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:906px;top:426px;transition-delay:0.36s"><i style="background-image:url(assets/dy/t6.jpg);background-position:50% 70%"></i><div><b>主角 · 切片 07</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:1072px;top:426px;transition-delay:0.42s"><i style="background-image:url(assets/dy/t1.jpg);background-position:50% 20%"></i><div><b>主角 · 切片 08</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:906px;top:518px;transition-delay:0.48s"><i style="background-image:url(assets/dy/t2.jpg);background-position:50% 70%"></i><div><b>主角 · 切片 09</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+    <div class="scard s pop" data-s="2" style="left:1072px;top:518px;transition-delay:0.54s"><i style="background-image:url(assets/dy/t4.jpg);background-position:40% 30%"></i><div><b>主角 · 切片 10</b><small><em>AI 切片</em> 日更</small><small class="to">→ 引回主号</small></div></div>
+  </div>
+  <!-- 第 3 步:谁发得多 + 投流 -->
+  <div class="abs card s left" data-s="3" style="left:60px;top:420px;width:340px">
+    <div class="kick" style="margin-bottom:2px">发得多的永远是主号 · 每周条数</div>
+    <div class="bars" style="--lw:70px;--vw:64px">
+      <div class="row"><span>主号</span><div class="tr"><i data-beat style="--v:100%"></i></div><em class="num">5 条</em></div>
+      <div class="row"><span>作品号</span><div class="tr"><i class="b" data-beat style="--v:50%"></i></div><em class="num">2–3 条</em></div>
+    </div>
+    <div style="margin-top:6px"><span class="chip g">反应好的视频 → 定向投流</span></div>
+  </div>
+</section>
+
+<section class="slide" id="p-hot" data-song="2" data-title="拆 100 条爆款 · 每周赛马" data-score="③ 内容与传播 · ① AI 用法" data-pipe="hot,chai" data-pose="-380 10 .82 8 0 0">
+  <div class="app">
+    <div class="pane" data-p="0" data-dark="1"><div class="feed">
+      <div class="tiles" id="feedTiles"></div>
+      <div class="count"><span class="ai">AI 拆解中</span>已刷<b class="num" id="feedNum">0</b>条抖音音乐类爆款</div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:420px;top:70px;width:800px">
+    <div class="kick s" data-s="0">Track 06 · 主号 · 真人出镜</div>
+    <div class="h1 s" data-s="0" style="font-size:40px">拆 100 条爆款,<em>每周赛马</em></div>
+  </div>
+  <div class="abs axes" style="left:420px;top:180px;width:440px">
+    <div class="card s fly" data-s="1" style="--fx:-260px;--fy:120px"><span class="no">形式</span><h4>怎么拍</h4><i>路人接唱反差</i><i>一镜到底弹唱</i><i>合拍挑战</i><i>一句歌词大字</i></div>
+    <div class="card s fly" data-s="1" style="--fx:-400px;--fy:120px;transition-delay:.1s"><span class="no">情绪</span><h4>戳哪里</h4><i>破防</i><i>治愈</i><i>怀旧</i><i>遗憾</i></div>
+    <div class="card s fly" data-s="1" style="--fx:-540px;--fy:120px;transition-delay:.2s"><span class="no">场景</span><h4>在哪唱</h4><i>驻唱现场</i><i>KTV</i><i>街头</i><i>深夜房间</i></div>
+  </div>
+  <div class="abs card s right" data-s="2" style="left:890px;top:180px;width:330px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h4 style="font-size:17px">每周抽 3 组,比完播率</h4><span class="tag-ex">示意</span></div>
+    <div class="bars race" style="--lw:118px;--vw:22px">
+      <div class="row"><span style="font-size:13px">反差×破防×KTV</span><div class="tr"><i style="--v:88%" data-beat data-win></i></div><em class="g">留</em></div>
+      <div class="row"><span style="font-size:13px">弹唱×治愈×驻唱</span><div class="tr"><i style="--v:64%" data-beat></i></div><em class="x">换</em></div>
+      <div class="row"><span style="font-size:13px">大字×怀旧×街头</span><div class="tr"><i style="--v:47%" data-beat></i></div><em class="x">换</em></div>
+    </div>
+    <p class="note" style="margin-top:4px">↻ 每两周复盘一次,调一次方向</p>
+  </div>
+  <div class="abs s" data-s="3" style="left:420px;top:462px;width:440px">
+    <div class="hgshots">
+      <img class="s pop" data-s="3" src="assets/posters/互关1.jpg" alt="互关好友 1 抖音主页 · 互相关注"/>
+      <img class="s pop" data-s="3" src="assets/posters/互关2.jpg" alt="互关好友 2 抖音主页 · 互相关注" style="transition-delay:.12s"/>
+      <img class="s pop" data-s="3" src="assets/posters/互关3.jpg" alt="互关好友 3 抖音主页 · 互相关注" style="transition-delay:.24s"/>
+      <img class="s pop" data-s="3" src="assets/posters/互关4.jpg" alt="互关好友 4 抖音主页 · 互相关注" style="transition-delay:.36s"/>
+    </div>
+  </div>
+  <div class="abs s" data-s="3" style="left:890px;top:440px;width:330px">
+    <div class="note" style="margin-bottom:6px">再和互关的音乐人好友合拍,互通粉丝(圆大小 = 粉丝数 · 示例)</div>
+    <div class="bubbles">
+      <div class="bub s pop" data-s="3" style="left:0;width:112px;height:112px"><div><b>好友 A</b><small class="num">300W</small></div></div>
+      <div class="bub s pop" data-s="3" style="left:116px;width:94px;height:94px;transition-delay:.12s"><div><b>好友 B</b><small class="num">220W</small></div></div>
+      <div class="bub s pop" data-s="3" style="left:214px;width:66px;height:66px;transition-delay:.24s"><div><b style="font-size:11px">好友 C</b><small class="num" style="font-size:10px">120W</small></div></div>
+      <div class="bub s pop" data-s="3" style="left:284px;width:46px;height:46px;transition-delay:.36s"><div><b style="font-size:9px">好友 D</b><small class="num" style="font-size:8.5px">50W</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="p-aiwall" data-song="2" data-title="AI MV 已经火了" data-score="③ 内容与传播 · ① AI 用法" data-pipe="mv" data-pose="0 0 1 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0" data-dark="1"><div class="swipe" id="swipe"></div></div>
+  </div>
+  <div class="abs" style="left:64px;top:150px;width:400px">
+    <div class="kick s" data-s="0">Track 07 · 作品号 · AI 视频</div>
+    <div class="h1 s" data-s="0">AI 音乐 MV,<br/><em>已经在抖音火了</em></div>
+    <p class="lead s" data-s="0">这些是别人做的,按 → 往上刷一条,<br/>点手机带声音看。</p>
+    <p class="note s" data-s="0" style="margin-top:20px">以上视频版权归原作者,这里只作为<br/>「这条路能走」的参考展示。</p>
+  </div>
+  <ol class="abs reflist s right" data-s="0" id="refList" style="left:830px;top:150px;width:390px"></ol>
+</section>
+
+<section class="slide" id="p-ours" data-song="2" data-title="我们已经做出来了" data-score="④ 作品小样 · ① AI 用法" data-pipe="mv,fa" data-pose="0 26 1.72 0 0 -90" data-pose1="-330 6 .92 10 0 0" data-pose2="0 26 1.62 0 0 -90" data-pose3="0 0 .92 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0" data-dark="1" data-video="../../02-讲稿素材/3-我们的成品/成品MV-横屏.mp4" data-title="《歌曲 C》AI MV" data-credit="画面由 AI 生成">
+      <div class="land"><video muted loop playsinline preload="none" poster="assets/posters/成品MV-横屏.jpg" data-src="../../02-讲稿素材/3-我们的成品/成品MV-横屏.mp4"></video></div>
+    </div>
+    <div class="pane" data-p="1"><div class="term">
+      <div class="tb"><i></i><i></i><i></i></div>
+      <div class="cmd" id="cmdText"></div>
+      <div class="rows" id="cmdRows">
+        <div class="r"><span>大字卡点</span><div class="tr"><i></i></div><em>0%</em></div>
+        <div class="r"><span>宣纸水墨</span><div class="tr"><i></i></div><em>0%</em></div>
+        <div class="r"><span>手账便签</span><div class="tr"><i></i></div><em>0%</em></div>
+        <div class="r"><span>磁带机</span><div class="tr"><i></i></div><em>0%</em></div>
+        <div class="r"><span>夜空星座</span><div class="tr"><i></i></div><em>0%</em></div>
+      </div>
+      <div class="sum" id="cmdSum" style="opacity:0;transition:opacity .4s">✅ 5 条全部出片 · 从头到尾 37.7 秒</div>
+      <div class="outs" id="cmdOuts"><i style="background-image:url(assets/posters/大字卡点.jpg)"></i><i style="background-image:url(assets/posters/宣纸水墨.jpg)"></i><i style="background-image:url(assets/posters/手账便签.jpg)"></i><i style="background-image:url(assets/posters/磁带机.jpg)"></i><i style="background-image:url(assets/posters/夜空星座.jpg)"></i></div>
+    </div></div>
+    <div class="pane" data-p="2" data-dark="1" data-video="../../02-讲稿素材/3-我们的成品/自动发布工作流-横屏.mp4" data-title="双平台自动发布工作流" data-credit="我们做的工作流演示动画">
+      <div class="land"><video muted loop playsinline preload="none" poster="assets/posters/自动发布工作流-横屏.jpg" data-src="../../02-讲稿素材/3-我们的成品/自动发布工作流-横屏.mp4"></video></div>
+    </div>
+    <div class="pane" data-p="3"><div class="prof">
+      <div class="cover" style="background:url(assets/posters/成品MV-横屏.jpg) center/cover"></div>
+      <div class="av" style="background-image:url(assets/posters/夜空星座.jpg)"></div>
+      <div class="nm">作品号</div><div class="meta">AI 视觉 · 主角原创歌做 BGM</div>
+      <div class="nums"><span><b>每周 2–3</b>条</span><span>不用真人出镜</span></div>
+      <div class="gridv"><div style="background-image:url(assets/posters/成品MV-横屏.jpg)"></div><div style="background-image:url(assets/posters/夜空星座.jpg)"></div><div style="background-image:url(assets/posters/磁带机.jpg)"></div><div style="background-image:url(assets/posters/宣纸水墨.jpg)"></div><div style="background-image:url(assets/posters/大字卡点.jpg)"></div><div style="background-image:url(assets/posters/手账便签.jpg)"></div><div style="background-image:url(assets/posters/磁带机.jpg)"></div><div style="background-image:url(assets/posters/夜空星座.jpg)"></div><div style="background-image:url(assets/posters/成品MV-横屏.jpg)"></div></div>
+    </div></div>
+  </div>
+  <div class="abs s" data-s="0" data-until="0" style="left:0;right:0;top:66px;text-align:center">
+    <div class="kick">Track 08 · 作品号 · 我们自己做的</div>
+    <div class="h1" style="font-size:34px">《歌曲 C》AI MV <span class="ai" style="font-size:13px">画面由 AI 生成</span></div>
+  </div>
+  <div class="abs s" data-s="0" data-until="0" style="left:0;right:0;bottom:56px;text-align:center"><span class="credit small">点手机带声音看完整版 · 主角原创曲 + 真人演唱</span></div>
+  <div class="abs" style="left:560px;top:90px;width:660px">
+    <div class="s" data-s="1" data-until="1"><div class="kick">我们做过的 · 点哪部手机放哪条</div><div class="h1" style="font-size:34px">用 AI 辅助,可以创作<em>更多破圈可能性</em></div></div>
+  </div>
+  <div class="fanbox fan2 s fade" data-s="1" data-until="1" id="fan">
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/夜空星座.mp4" data-title="《歌曲 C》· 夜空星座" data-credit="画面由 AI 生成" style="left:580px;top:196px;--r:-8deg;--fx:-280px;--fy:0px;transition-delay:0.00s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/夜空星座.jpg" data-src="../../02-讲稿素材/3-我们的成品/夜空星座.mp4"></video></div><div class="lab">夜空星座</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/磁带机.mp4" data-title="《歌曲 C》· 磁带机" data-credit="画面由 AI 生成" style="left:704px;top:196px;--r:-4deg;--fx:-404px;--fy:0px;transition-delay:0.07s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/磁带机.jpg" data-src="../../02-讲稿素材/3-我们的成品/磁带机.mp4"></video></div><div class="lab">磁带机</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/宣纸水墨.mp4" data-title="《歌曲 C》· 宣纸水墨" data-credit="画面由 AI 生成" style="left:828px;top:196px;--r:0deg;--fx:-528px;--fy:0px;transition-delay:0.14s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/宣纸水墨.jpg" data-src="../../02-讲稿素材/3-我们的成品/宣纸水墨.mp4"></video></div><div class="lab">宣纸水墨</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/大字卡点.mp4" data-title="《歌曲 C》· 大字卡点" data-credit="画面由 AI 生成" style="left:952px;top:196px;--r:4deg;--fx:-652px;--fy:0px;transition-delay:0.21s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/大字卡点.jpg" data-src="../../02-讲稿素材/3-我们的成品/大字卡点.mp4"></video></div><div class="lab">大字卡点</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/手账便签.mp4" data-title="《歌曲 C》· 手账便签" data-credit="画面由 AI 生成" style="left:1076px;top:196px;--r:8deg;--fx:-776px;--fy:0px;transition-delay:0.28s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/手账便签.jpg" data-src="../../02-讲稿素材/3-我们的成品/手账便签.mp4"></video></div><div class="lab">手账便签</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/切片/片段1.mp4" data-title="《歌曲 B》混剪 · 片段 1" data-credit="我们做的 · 静音片段" style="left:642px;top:428px;--r:-4deg;--fx:-342px;--fy:0px;transition-delay:0.35s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/片段1.jpg" data-src="../../02-讲稿素材/3-我们的成品/切片/片段1.mp4"></video></div><div class="lab">《歌曲 B》混剪 ①</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/切片/片段2.mp4" data-title="《歌曲 B》混剪 · 片段 2" data-credit="我们做的 · 静音片段" style="left:766px;top:428px;--r:-1deg;--fx:-466px;--fy:0px;transition-delay:0.42s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/片段2.jpg" data-src="../../02-讲稿素材/3-我们的成品/切片/片段2.mp4"></video></div><div class="lab">《歌曲 B》混剪 ②</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/切片/片段3.mp4" data-title="《歌曲 D》MV · 片段 1" data-credit="我们做的 · 静音片段" style="left:890px;top:428px;--r:2deg;--fx:-590px;--fy:0px;transition-delay:0.49s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/片段3.jpg" data-src="../../02-讲稿素材/3-我们的成品/切片/片段3.mp4"></video></div><div class="lab">《歌曲 D》MV ①</div></div>
+    <div class="mini hit" data-video="../../02-讲稿素材/3-我们的成品/切片/片段4.mp4" data-title="《歌曲 D》MV · 片段 2" data-credit="我们做的 · 静音片段" style="left:1014px;top:428px;--r:5deg;--fx:-714px;--fy:0px;transition-delay:0.56s"><div class="sc"><video muted loop playsinline preload="none" poster="assets/posters/片段4.jpg" data-src="../../02-讲稿素材/3-我们的成品/切片/片段4.mp4"></video></div><div class="lab">《歌曲 D》MV ②</div></div>
+  </div>
+  <div class="abs s" data-s="2" data-until="2" style="left:0;right:0;top:66px;text-align:center">
+    <div class="kick">做完怎么发 · 我们做的工作流</div>
+    <div class="h1" style="font-size:34px">一键双平台:<em>取封面 → 贴文案 → 挂话题 → 19:00 定时</em></div>
+  </div>
+  <div class="abs s" data-s="2" data-until="2" style="left:0;right:0;bottom:54px;text-align:center"><span class="credit small">抖音 + 小红书同时排好 · 发之前本人点确认 · 点手机看完整动画</span></div>
+  <div class="abs card s left" data-s="3" style="left:64px;top:200px;width:390px"><h4>不用真人出镜,后端就能一直更新</h4><p>主角安心跑演出,这个号每周稳定出 2–3 条精品。</p></div>
+  <div class="abs card ink s right" data-s="3" style="left:830px;top:180px;width:390px"><h4>还能往前走两步</h4><p>① 用主角的原创歌做 <b style="color:#fff">AI 漫剧的 OST</b><br/>② 和已经火了的 AI 账号联动(商务)</p></div>
+  <div class="abs s" data-s="3" style="left:64px;top:110px"><div class="kick">Track 08 · 作品号</div></div>
+</section>
+
+<!-- =================== 第三首 · 怎么播 =================== -->
+
+<section class="slide" id="p-live" data-song="3" data-title="AI 盯热点 + 集中拍 + 首月日播" data-score="⑤ 落地排期 · ③ 内容 · ① AI" data-pipe="hot,qie" data-pose="-300 0 .92 8 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="calapp">
+      <h5>第一个月 · 排期</h5><div class="sub">● 每天直播　拍 = 集中拍摄日</div>
+      <div class="wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="days" id="calDays"></div>
+      <div class="legend"><span>前两周:每个号每天 1 条</span><span>之后:主号每周 5 条</span></div>
+      <div class="calstat"><div><b class="num">30</b><span>天每天开播</span></div><div><b class="num">6</b><span>个集中拍摄日</span></div><div><b class="num">5+</b><span>条 / 拍摄日</span></div></div>
+      <div class="calnote">拍一天,够发好几天;<br/>1 场直播,够切片号发一周</div>
+    </div></div>
+    <div class="pane" data-p="2" data-dark="1"><div class="liveroom">
+      <img src="assets/posters/直播画面.jpg" alt="直播画面" />
+      <div class="top"><span class="host"><i></i>主角 · 主号</span><span class="livebadge">直播中</span></div>
+      <div class="cmts" id="cmts"></div>
+      <div class="hearts" id="hearts"></div>
+      <div class="wins"><div class="rec" style="background-image:url(assets/posters/直播画面.jpg);background-position:30% 30%;background-size:220%"><span>● 机位 1</span></div><div style="background-image:url(assets/posters/直播画面.jpg);background-position:70% 35%;background-size:210%"><span>机位 2</span></div><div class="ai" style="background-image:url(assets/posters/直播画面.jpg);background-position:50% 12%;background-size:180%"><span>AI 切片中…</span></div></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:560px;top:70px;width:660px">
+    <div class="kick s" data-s="0">Track 09 · AI 盯热点 + 集中拍 + 首月日播</div>
+    <div class="h1 s" data-s="0" style="font-size:38px">集中拍、天天播,<em>主角不用天天折腾</em></div>
+  </div>
+  <div class="abs card s right" data-s="1" style="left:560px;top:190px;width:300px"><h4>1 天集中拍 5+ 条</h4><p>拍完当储备,前两周每个号每天 1 条也发得出来</p></div>
+  <div class="abs s" data-s="2" style="left:560px;top:330px;width:300px"><div style="font-size:22px;font-weight:800">首月每天直播</div><div class="note" style="margin-top:2px">两路机位拍,AI 在旁边边播边切片</div></div>
+  <div class="abs card ink s right" data-s="3" style="left:560px;top:430px;width:300px"><span class="ai">AI 切片</span><h4 style="margin-top:6px">1 场直播 = 一周切片</h4><p>AI 把一场直播剪成切片,切片号一周都有得发</p></div>
+  <div class="abs" id="sliceDock" style="left:560px;top:580px;width:300px;height:10px"></div>
+  <div class="abs card s right" data-s="4" style="left:890px;top:190px;width:330px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h4>AI 热点监测</h4><span class="tag-ex">界面示意</span></div>
+    <div class="note">抖音音乐类飙升话题</div>
+    <div class="bars" style="--lw:118px;--vw:20px">
+      <div class="row"><span style="font-size:13.5px">#治愈系弹唱</span><div class="tr"><i style="--v:92%" data-beat></i></div><em class="g">↑</em></div>
+      <div class="row"><span style="font-size:13.5px">#一句歌词破防</span><div class="tr"><i style="--v:84%" data-beat></i></div><em class="g">↑</em></div>
+      <div class="row"><span style="font-size:13.5px">#小酒馆现场</span><div class="tr"><i style="--v:71%" data-beat></i></div><em class="g">↑</em></div>
+      <div class="row"><span style="font-size:13.5px">#AI 音乐 MV</span><div class="tr"><i class="b" style="--v:66%" data-beat></i></div><em class="g">↑</em></div>
+      <div class="row"><span style="font-size:13.5px">#合唱挑战</span><div class="tr"><i style="--v:58%" data-beat></i></div><em class="x">→</em></div>
+    </div>
+    <p style="font-size:14px;margin-top:4px">发现热点 → 主号当天就跟拍;没热点就发储备</p>
+  </div>
+</section>
+
+<section class="slide" id="p-plan" data-song="3" data-title="三级台阶" data-score="⑤ 落地排期 · ⑦ 可持续" data-pipe="fu" data-pose="-390 22 .95 10 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="calapp">
+      <h5>第 1 级 · 前 120 天</h5><div class="sub">账号跑通 + 合作场地巡演</div>
+      <div style="font-size:11.5px;line-height:1.5;color:#444">前 2 周两个号每天各 1 条 → 之后主号每周 5 条、作品号每周 2–3 条</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-top:8px"><span><b style="color:#111">■</b> 主号 <b style="color:var(--blue)">■</b> 作品号</span><span>第 1 个月示意</span></div>
+      <div class="freq" id="freq"></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#888;margin-top:3px"><span>第 1 天</span><span>第 14 天</span><span>第 30 天</span></div>
+      <div style="margin-top:12px;font-size:11.5px;font-weight:700">1–2 月起 · 合作场地巡演</div>
+      <div style="display:flex;gap:6px;margin-top:6px" id="tourDots"><i class="td"></i><i class="td"></i><i class="td"></i><i class="td"></i><i class="td"></i></div>
+      <div style="margin-top:12px;font-size:11.5px;font-weight:800;background:#f1efeb;border-radius:9px;padding:8px">第 120 天验收:内容跑没跑通、场地坐没坐满</div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:520px;top:70px;width:700px">
+    <div class="kick s" data-s="0">Track 10 · 怎么落地</div>
+    <div class="h1 s" data-s="0" style="font-size:38px">三级台阶,<em>每一级先验收再往上走</em></div>
+  </div>
+  <div class="stair s fly" data-s="1" style="left:520px;top:330px;width:320px;--fx:-300px;--fy:200px">
+    <div class="when">第 2 级 · 跑通之后</div><h4>Livehouse 场场售罄</h4>
+    <p>离开合作场地自带的客流,测主角自己的真票仓</p>
+    <div class="sold" id="sold"><div class="sr"><span>第 1 场</span><div class="tr"><i></i></div><em>售罄</em></div><div class="sr"><span>第 2 场</span><div class="tr"><i></i></div><em>售罄</em></div><div class="sr"><span>第 3 场</span><div class="tr"><i></i></div><em>售罄</em></div><div class="sr"><span>第 4 场</span><div class="tr"><i></i></div><em>售罄</em></div></div>
+    <div class="gate">场场售罄,才往上走</div>
+  </div>
+  <div class="stair s fly" data-s="2" style="left:870px;top:160px;width:350px;--fx:-600px;--fy:250px">
+    <div class="when">第 3 级 · 再往后</div><h4>2000+ 人个人专场</h4>
+    <p>拿跑出来的数据换舞台:场地上座率、直播场观、爆款视频</p>
+    <div class="stg"><i>文旅市集</i><i>高校音乐节</i><i>品牌快闪</i><i>音乐节嘉宾</i></div>
+    <div class="vb" id="vb3"><div><i style="--v:30%"></i>合作场地</div><div><i style="--v:60%"></i>Livehouse</div><div><i style="--v:100%"></i>2000+ 专场</div></div>
+  </div>
+  <div class="abs card ink s pop" data-s="3" style="left:870px;top:478px;width:350px;padding:10px 14px;z-index:3"><span class="ai">AI 复盘</span><div style="font-size:17px;font-weight:800;margin-top:6px">↻ AI 实时看数据,随时改方向</div><p style="font-size:13px;margin-top:3px">每天自动出复盘单(加投 / 调整 / 停),推到群里</p></div>
+  <div class="abs s" data-s="3" style="left:520px;top:612px;width:330px"><span class="note" style="font-weight:700;color:var(--ink)">有上台机会就上 · 线上视频一直不断更,作品号 AI 后端就能做</span></div>
+</section>
+
+<section class="slide" id="p-private" data-song="3" data-title="锁住流量" data-score="⑦ 可持续 · ③ 内容" data-pipe="" data-pose="0 0 .96 -6 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="wx"><div class="hd">主角和朋友们(488)</div><div class="body"><div class="list" id="wxList"></div></div></div></div>
+  </div>
+  <div class="abs" style="left:64px;top:76px;width:420px">
+    <div class="kick s" data-s="0">Track 11 · 锁住流量</div>
+    <div class="h1 s" data-s="0" style="font-size:40px">把刷到的人,<br/><em>变成群里的老朋友</em></div>
+  </div>
+  <div class="abs funnel" style="left:64px;top:262px;width:400px">
+    <div class="lv s" data-s="1" style="width:400px">刷到视频 / 直播</div>
+    <div class="lv s" data-s="1" style="width:340px;transition-delay:.15s">来现场看演出</div>
+    <div class="lv s" data-s="1" style="width:280px;transition-delay:.3s">扫主角的二维码</div>
+    <div class="lv s" data-s="1" style="width:220px;transition-delay:.45s">进微信粉丝群</div>
+  </div>
+  <div class="abs" style="left:840px;top:110px;width:380px">
+    <div class="card s right" data-s="2" style="margin-bottom:12px"><h4>主角常在群里聊</h4><p>保持互动,黏性一点点攒起来。</p></div>
+    <div class="card s right" data-s="2" style="margin-bottom:12px;transition-delay:.12s"><h4>时不时发福利</h4><p>送门票、请喝饮料,让大家一直有盼头。</p></div>
+    <div class="card s right" data-s="2" style="margin-bottom:12px;transition-delay:.24s"><h4>攒下的是真粉丝</h4><p>真实、有效、会回复的人。</p></div>
+  </div>
+  <p class="abs punch s" data-s="3" style="left:64px;top:560px;width:420px">下一场演出,<br/><em>第一批观众就在群里</em></p>
+</section>
+
+<!-- =================== 第四首 · 谁来干、花多少 =================== -->
+
+<section class="slide" id="p-team" data-song="4" data-title="6 个岗位" data-score="⑤ 落地(谁负责) · ⑧ 以后还用 AI" data-pipe="hot,chai,bian,mv,fa,qie,fu,cha" data-pose="0 0 .92 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="home"><div class="icons" id="homeIcons">
+      <div class="ic"><div>唱</div>主角</div><div class="ic"><div>脑</div>统筹</div><div class="ic"><div>谈</div>商务</div>
+      <div class="ic"><div>美</div>视觉编导</div><div class="ic"><div>剪</div>拍摄剪辑</div><div class="ic"><div>数</div>数据运营</div>
+    </div><div class="hometag"><b class="num">6</b>个岗位<br/>每一个都接上了 AI</div><div class="dock"></div></div></div>
+  </div>
+  <div class="abs" style="left:64px;top:70px;width:420px">
+    <div class="kick s" data-s="0">Track 12 · 人员安排</div>
+    <div class="h1 s" data-s="0" style="font-size:36px">6 个岗位,<em>每个人都用 AI</em></div>
+    <p class="note s" data-s="0" style="margin-top:4px">点卡片翻面,看这个岗位怎么用 AI</p>
+  </div>
+  <div class="flip s fly" data-s="1" style="left:90px;top:200px;--fx:470px;--fy:0px"><div class="in"><div class="face front"><span class="no">01 · 艺人</span><span class="ico">唱</span><h4>主角</h4><p>出镜、直播,配合宣发等一切艺人工作</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>主角</h4><p>AI 辅助编曲打磨新歌;剪辑交给 AI,自己专心唱</p></div></div></div>
+  <div class="flip s fly" data-s="1" style="left:90px;top:350px;--fx:470px;--fy:-60px;transition-delay:.08s"><div class="in"><div class="face front"><span class="no">02 · 大脑</span><span class="ico">脑</span><h4>统筹</h4><p>把大方向、定节奏,及时调整</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>统筹</h4><p>每天看 AI 复盘单,几分钟决定加投、调整还是停</p></div></div></div>
+  <div class="flip s fly" data-s="1" style="left:90px;top:500px;--fx:470px;--fy:-180px;transition-delay:.16s"><div class="in"><div class="face front"><span class="no">03 · 外联</span><span class="ico">谈</span><h4>商务</h4><p>对外对接,谈商演、谈报酬、谈联动</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>商务</h4><p>AI 整理博主报价、写合作邀约,快速出对外方案</p></div></div></div>
+  <div class="flip s fly" data-s="1" style="left:940px;top:200px;--fx:-380px;--fy:0px;transition-delay:.24s"><div class="in"><div class="face front"><span class="no">04 · 审美</span><span class="ico">美</span><h4>视觉编导</h4><p>管画面审美,定 AI 视频的选题和制作</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>视觉编导</h4><p>写提示词,一条指令批量出多种画风的 MV</p></div></div></div>
+  <div class="flip s fly" data-s="1" style="left:940px;top:350px;--fx:-380px;--fy:-60px;transition-delay:.32s"><div class="in"><div class="face front"><span class="no">05 · 制作</span><span class="ico">剪</span><h4>拍摄剪辑</h4><p>拍真人出镜视频,剪辑、发布</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>拍摄剪辑</h4><p>AI 自动切直播切片、配字幕,一个人管 10 个切片号</p></div></div></div>
+  <div class="flip s fly" data-s="1" style="left:940px;top:500px;--fx:-380px;--fy:-180px;transition-delay:.4s"><div class="in"><div class="face front"><span class="no">06 · 增长</span><span class="ico">数</span><h4>数据运营</h4><p>数据复盘、给调整意见、回后台私信</p></div><div class="face back"><span class="no">怎么用 AI</span><h4>数据运营</h4><p>AI 盯热点、每天自动出复盘单</p></div></div></div>
+  <div class="s" data-s="2"></div>
+</section>
+
+<!-- 计算器:data-money 是屏幕上滚到的总额,data-keys 是依次按亮的键(和左边卡片的数字对上) -->
+<section class="slide" id="p-cost" data-money="30000" data-keys="12+12+6=" data-song="4" data-title="成本:钱 / 人 / 时间" data-score="⑥ 成本控制" data-pipe="qie,fu" data-pose="0 0 .92 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0" data-dark="1"><div class="calc">
+      <div class="disp"><small id="calcLbl">30 天上限</small><b class="num" id="calcVal">0</b></div>
+      <div class="keys" id="calcKeys"><i class="l">AC</i><i class="l">±</i><i class="l">%</i><i class="o">÷</i><i>7</i><i>8</i><i>9</i><i class="o">×</i><i>4</i><i>5</i><i>6</i><i class="o">−</i><i>1</i><i>2</i><i>3</i><i class="o">+</i><i style="grid-column:span 2;aspect-ratio:auto;border-radius:30px">0</i><i>.</i><i class="o">=</i></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:70px;width:440px">
+    <div class="kick s" data-s="0">Track 13 · 成本控制</div>
+    <div class="h1 s" data-s="0" style="font-size:38px">钱、人、时间,<br/><em>三本账都算了</em></div>
+  </div>
+  <div class="abs card s left" data-s="0" style="left:64px;top:220px;width:400px">
+    <h4>钱 <small style="font-size:13px;color:var(--mute)">30 天上限</small> <span class="tag-ex">示例</span></h4>
+    <div style="font:800 36px 'Helvetica Neue'" class="num">¥30,000</div>
+    <div class="bars" style="--lw:76px;--vw:70px">
+      <div class="row"><span>AI 消耗费</span><div class="tr"><i class="b" style="--v:100%" data-beat></i></div><em class="num">¥12,000</em></div>
+      <div class="row"><span>投流费</span><div class="tr"><i style="--v:100%" data-beat></i></div><em class="num">¥12,000</em></div>
+      <div class="row"><span>合拍置换费</span><div class="tr"><i style="--v:50%" data-beat></i></div><em class="num">¥6,000</em></div>
+    </div>
+    <p style="font-size:14px">只给数据过线的视频花钱;第一波不过线,后面全停。</p>
+  </div>
+  <div class="abs card s right" data-s="1" style="left:830px;top:110px;width:390px">
+    <h4>人 <small style="font-size:13px;color:var(--mute)">和传统团队比</small></h4>
+    <div class="people" id="people"><i></i><i></i><i class="h"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i></div>
+    <p style="font-size:15px">传统团队:6–8 个全职</p>
+    <p class="punch" style="font-size:22px;margin-top:4px">我们 + AI:<em>约 2.5 人</em>的工作量</p>
+    <p style="font-size:13.5px;margin-top:4px">切片、字幕、复盘交给 AI,人只做判断。</p>
+  </div>
+  <div class="abs card s right" data-s="2" style="left:830px;top:388px;width:390px">
+    <h4>时间 <small style="font-size:13px;color:var(--mute)">主角本人</small></h4>
+    <div class="gauge" id="gauge"><svg viewBox="0 0 200 110" width="200" height="110"><path d="M12 104 A88 88 0 0 1 188 104" fill="none" stroke="#ece9e4" stroke-width="13" stroke-linecap="round"/><path d="M12 104 A88 88 0 0 1 56 28" fill="none" stroke="#00C972" stroke-width="13" stroke-linecap="round"/></svg><div class="ndl"></div><div class="hub"></div></div>
+    <p class="punch" style="font-size:22px;text-align:center">额外耗时 <em>≈ 0</em></p>
+    <p style="font-size:13.5px;text-align:center">直播就在平时酒馆唱歌时开,每天 2–3 小时;剪辑、切片、发布都交给 AI 和团队,他只管唱。</p>
+  </div>
+</section>
+
+<section class="slide" id="p-law" data-song="4" data-title="法务三道防线" data-score="⑥ 成本(风险) · ⑦ 可持续" data-pipe="cha" data-pose="0 0 .96 6 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="sec"><h5>上线前 · 安全检查</h5>
+      <div class="alert" data-i="1"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg></span><div><b>翻唱曲库已核对</b><small>抖音官方授权曲库 · 音著协白名单</small></div></div>
+      <div class="alert" data-i="2"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg></span><div><b>「AI 生成」已标注</b><small>参考作品已写原作者和出处</small></div></div>
+      <div class="alert" data-i="3"><span class="ck"><svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5"/></svg></span><div><b>授权协议 · 歌词查重</b><small>词曲声音书面授权 · 投稿歌词 AI 查重</small></div></div>
+      <div class="secok s" data-s="3"><b>3 / 3 通过</b>可以发了</div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:70px;width:420px">
+    <div class="kick s" data-s="0">Track 14 · 法务</div>
+    <div class="h1 s" data-s="0" style="font-size:38px">三道防线,<br/><em>先把风险挡在外面</em></div>
+  </div>
+  <div class="abs" style="left:64px;top:240px;width:420px">
+    <div class="card s left" data-s="1" style="margin-bottom:12px"><p style="font-size:13px;color:var(--blue-ink);font-weight:800">问:翻唱热歌商用会不会侵权?</p><h4 style="margin-top:3px">短视频只用抖音官方授权曲库</h4><p>「炙热星河」「看见音乐」曲库池;直播和线下演出,逐首核对音著协白名单。</p></div>
+    <div class="card s left" data-s="2" style="margin-bottom:12px"><p style="font-size:13px;color:var(--blue-ink);font-weight:800">问:AI 做的视频,要不要说明?</p><h4 style="margin-top:3px">AI 生成的内容一律标注</h4><p>所有 AI 视频叠「AI 生成」标识;参考了别人的作品,写明原作者和出处。</p></div>
+  </div>
+  <div class="abs" style="left:830px;top:240px;width:390px">
+    <div class="card s right" data-s="3" style="margin-bottom:12px"><p style="font-size:13px;color:var(--blue-ink);font-weight:800">问:主角的歌和声音,用起来稳不稳?</p><h4 style="margin-top:3px">词曲和声音授权写清楚</h4><p>主角原创词曲、声音的使用授权签书面协议;粉丝投稿的歌词先用 <span class="ai">AI</span> 查重。</p></div>
+  </div>
+</section>
+
+<!-- =================== 第五首 · 退路与远方 =================== -->
+
+<section class="slide" id="p-floor" data-song="5" data-title="没大爆也能活" data-score="⑦ 可持续 · ⑥ 成本" data-pipe="fu" data-pose="0 0 .96 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="box">
+      <h5>专场票房 · 自己拉</h5>
+      <div class="sl"><span>场次</span><input type="range" id="fA" min="1" max="30" value="15" data-suf=" 场"/><b id="fAV" class="num"></b></div>
+      <div class="sl"><span>每场人数</span><input type="range" id="fB" min="50" max="300" step="10" value="160" data-suf=" 人"/><b id="fBV" class="num"></b></div>
+      <div class="sl"><span>票价</span><input type="range" id="fC" min="99" max="599" value="210" data-pre="¥"/><b id="fCV" class="num"></b></div>
+      <div class="sl"><span>单场成本</span><input type="range" id="fD" min="2000" max="30000" step="1000" value="10000" data-pre="¥"/><b id="fDV" class="num"></b></div>
+      <div class="tot"><span style="color:#888">总票房</span><b class="num" id="fTot">¥0</b><div class="cov" id="fCov"></div></div>
+      <div class="need" id="fNeed"></div>
+      <p style="font-size:10.5px;color:#888;margin-top:8px;line-height:1.5">票价参考:音乐博主巡演 ¥99–599 · 单场成本(差旅 + 物料)按实际填</p>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:70px;width:420px">
+    <div class="kick s" data-s="0">Track 15 · 生存底线</div>
+    <div class="h1 s" data-s="0" style="font-size:38px">就算没大爆,<br/><em>也有收入</em></div>
+  </div>
+  <div class="abs bricks" style="left:64px;top:230px;width:420px">
+    <div><h5 class="s" data-s="1">线上</h5><div class="brick s pop" data-s="1">音乐平台分成</div><div class="brick s pop" data-s="1" style="transition-delay:.1s">抖音直播收入</div><div class="brick s pop" data-s="1" style="transition-delay:.2s">电台 / 线上直播</div></div>
+    <div><h5 class="s" data-s="2">线下</h5><div class="brick ink s pop" data-s="2">驻唱 / 专场</div><div class="brick s pop" data-s="2" style="transition-delay:.1s">商演 · 音乐节<small class="num">¥3–30 万/场</small></div><div class="brick s pop" data-s="2" style="transition-delay:.2s">酒吧弹唱</div><div class="brick s pop" data-s="2" style="transition-delay:.3s">文旅市集</div></div>
+  </div>
+  <div class="abs card s right" data-s="3" style="left:830px;top:150px;width:390px">
+    <h4>每场卖多少张才不亏?</h4>
+    <p style="font-size:13.5px">在手机里拖滑杆,这里实时变</p>
+    <div class="bechart" id="beChart" style="margin-top:14px"></div>
+    <p style="font-size:14px;font-weight:800;margin-top:8px" id="beText"></p>
+  </div>
+</section>
+
+<section class="slide" id="p-snow" data-song="5" data-title="滚雪球" data-score="⑦ 可持续 · ⑤ 落地" data-pipe="fu" data-pose="-420 40 .8 10 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="calapp" style="background:linear-gradient(#fff,#f2f0ec)"><h5>一圈一圈</h5><div class="sub">每一级都是同一套打法</div>
+      <div style="font-size:13px;line-height:2;font-weight:700;margin-top:20px">线上起量<br/>↓<br/>线下坐满<br/>↓<br/>拿数据换更大的台<br/>↻</div></div></div>
+  </div>
+  <svg id="snowSvg"><path id="snowGhost" fill="none" stroke="rgba(10,10,10,.18)" stroke-width="2" stroke-dasharray="3 7"/><path id="snowPath" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-linecap="round"/><defs><radialGradient id="ballG" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e4e1dc"/><stop offset="1" stop-color="#a9a59f"/></radialGradient></defs><circle id="snowBall" r="8" fill="url(#ballG)" stroke="rgba(0,0,0,.15)"/></svg>
+  <div class="abs" style="left:64px;top:70px;width:700px">
+    <div class="kick s" data-s="0">Track 16 · 收尾</div>
+    <div class="h1 s" data-s="0" style="font-size:40px">不求一步登天,<em>一圈一圈滚雪球</em></div>
+  </div>
+  <div class="abs lvls" style="left:840px;top:170px;width:380px">
+    <div class="card s right" data-s="1"><i style="width:22px;height:22px"></i><div><b>合作场地</b><span>第 1 级 · 合作场地巡演,场场坐满</span></div></div>
+    <div class="card s right" data-s="2"><i style="width:34px;height:34px"></i><div><b>Livehouse</b><span>第 2 级 · 离开合作场地客流,场场售罄</span></div></div>
+    <div class="card ink s right" data-s="3"><i style="width:48px;height:48px"></i><div><b class="num" id="snowNum">2000+</b><span style="color:rgba(255,255,255,.8)">人 · 第 3 级 · 主角的个人专场</span></div></div>
+    <p class="s" data-s="4" style="font-size:15px;line-height:1.55;margin-top:6px">每一级都是同一套打法:<b>线上起量 → 线下坐满 → 拿数据换更大的台</b>,前面做的一切,都是为了让粉丝一级比一级多。</p>
+    <p class="punch s" data-s="4" style="font-size:24px;margin-top:10px">每往上一级,<em>都拿数据说话</em></p>
+  </div>
+</section>
+
+<section class="slide" id="p-after" data-song="5" data-title="营结束以后" data-score="⑦ 可持续 · ⑧ 以后还用 AI · ⑨ 带回店里" data-pipe="fu,hot,qie" data-pose="0 0 .9 0 0 0">
+  <div class="app">
+    <div class="pane" data-p="0"><div class="calapp"><h5>每周固定一张表</h5><div class="sub">换了新人,照表也能跑</div>
+      <div class="week" id="week"><i style="--h:60%"><span>直播</span></i><i style="--h:80%;--c:var(--blue)"><span>AI 切片</span></i><i style="--h:70%"><span>发布</span></i><i style="--h:100%;--c:#00C972"><span>演出</span></i><i style="--h:100%;--c:#00C972"><span>演出</span></i><i style="--h:100%;--c:#00C972"><span>演出</span></i><i style="--h:45%;--c:var(--blue)"><span>AI 复盘</span></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#888"><span>周一</span><span>周日</span></div>
+      <div class="wlist"><p><b>周一</b>直播</p><p><b>周二</b><span class="ai">AI</span> 切片</p><p><b>周三</b>发布</p><p><b>周四–六</b>线下演出</p><p><b>周日</b><span class="ai">AI</span> 复盘 · 好的留、差的砍</p></div>
+    </div></div>
+  </div>
+  <div class="abs" style="left:64px;top:66px;width:440px">
+    <div class="kick s" data-s="0">Track 17 · 营结束以后</div>
+    <div class="h1 s" data-s="0" style="font-size:36px">老师不在,<br/><em>这套也能每周照着做</em></div>
+  </div>
+  <div class="abs card s left" data-s="0" style="left:64px;top:200px;width:420px"><span class="kick" style="color:var(--blue-ink)">可持续</span><p class="li">老师不在、换了新人,<b>照表也能跑</b>(手机里这张)</p><p class="li">周日看 AI 复盘,好的留、差的砍</p></div>
+  <div class="abs card s left" data-s="1" style="left:64px;top:340px;width:420px"><span class="kick" style="color:var(--blue-ink)">以后还用 AI · 每个人每天都在用</span>
+    <p class="li"><b>运营:</b>早上看 AI 复盘,定加投还是停</p><p class="li"><b>歌手:</b>AI 找热榜情绪词,打磨新歌钩子</p><p class="li"><b>店长:</b>AI 一分钟出演出海报</p><p class="li">提示词、切片模板放进共享库,<b>新人半小时上手</b></p></div>
+  <div class="abs card ink s right" data-s="2" style="left:830px;top:200px;width:390px"><span class="kick" style="color:#8cc4fe">带回店里 · 每家门店都能照搬</span>
+    <p class="li" style="color:rgba(255,255,255,.85)">不绑定主角一个人,<b style="color:#fff">换任何驻唱歌手都能用</b></p>
+    <p class="li" style="color:rgba(255,255,255,.85)">教同事 3 件事:<br/>① 固定机位拍 15 秒现场副歌<br/>② 散场发二维码拉粉丝群<br/>③ 每周看一次 AI 复盘</p></div>
+</section>
+
+<!-- 18 安可:只留大字和主角人像;首屏递手机的镜头(../hero-scroll.mp4)倒着放,主角把手机收回去,停在首屏开场那一帧。
+     data-slow:视频后面这一段(按时长比例,0.64 = 从 64% 处到结尾)一帧一帧慢慢退,前面那段退得快 -->
+<section class="slide" id="p-credit" data-song="6" data-title="安可 · 收手机" data-score="收尾" data-pipe="" data-pose="0 0 1 0 0 0" data-giant="name">
+  <div class="app"><div class="pane" data-p="0" data-dark="1"></div></div>
+  <div class="hand" id="hand" data-slow="0.64"><canvas id="handCv" width="1280" height="720"></canvas>
+    <div class="hy"><span class="lt">MA</span><span class="rt">IN</span></div>
+    <img class="hc" src="../hero-cutout.webp" alt="主角" /></div>
+</section>
+
+</div></div>
+
+<div id="songCardHost"></div>
+
+<div id="toc"><div class="box"><h3>今晚的歌单 · 点哪首跳哪首</h3><div class="songs"></div><div class="hint">→ / 空格 / PageDown 下一层 · ← 上一层 · M 歌单 · F 全屏 · B 背景乐 · Esc 关闭 · 地址加 #5 直达第 5 页</div></div></div>
+<div id="modal"><button class="x">✕</button><div class="wrap"><video id="mvideo" controls playsinline></video><div class="mcap" id="mcap"></div></div></div>
+<audio id="bgm" src="../bgm.mp3" preload="none" loop></audio>
+
+<script src="assets/beats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
