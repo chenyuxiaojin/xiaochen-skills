@@ -2,7 +2,7 @@
 
 # xiaochen-skills
 
-> 小陈的 Claude Code 插件集：15 个插件（17 个技能），面向视频制作、内容发布和知识管理。
+> 小陈的 Claude Code 插件集：17 个插件（19 个技能），面向视频制作、内容发布和知识管理。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-blueviolet)](https://claude.ai/code)
@@ -31,6 +31,7 @@ Claude Code 内置技能覆盖通用任务。这个集合在上面加了一层�
 | [cyxj-audio-check](./plugins/cyxj-audio-check/) | 成片音频体检 + 修法:ffmpeg 量响度(LUFS)/真峰值/左右声道/BGM 比例/静音/码率,出放行表(可发/不可发);不可发给达芬奇菜单级修法(F1-F6),可 ffmpeg 应急修音轨或人声+BGM 自动闪避重混,修完自动复测 | `音频体检`、`查一下音频`、`这版能发吗`、`人声太小`、`BGM 太大`、`/cyxj-audio-check` | ffmpeg / ffprobe;Python `numpy` 可选(母带对齐) |
 | [cyxj-deeper](./plugins/cyxj-deeper/) | 深度版：动手前按四问（顶尖的人会多做什么 / 最原始的材料 / 具体方法和工具 / 外部裁判，不许自评）把任务挖深，重写成更深而不是更大的版本，确认后执行；方法论来自 Felix Rieseberg《How to be more ambitious》 | `挖深一点`、`做深`、`深度版`、`更有野心`、`顶级创作者会怎么做`、`/deeper` | 无（纯指令型技能） |
 | [cyxj-tian](./plugins/cyxj-tian/) | 提案网页:滚动带动的人物视频首屏 + 整场在一部 3D 手机里演的正文(页面编成歌单、踩背景歌拍子、数据做成动效图表、视频点开有声)+ 无头逐页截图验收 + 一键打断网可放的交付包;附去掉客户内容、能直接跑的骨架和 18 种页面动效库 | `做提案网页`、`把方案做成能点的网页`、`手机演唱会版`、`/cyxj-tian` | Node + ffmpeg(验收用 playwright;算拍点要 librosa)|
+| [cyxj-polish](./plugins/cyxj-polish/) | 原文对照与去 AI 味顺稿：拿英文原文/外网原字幕逐段核漏偏与前后穿帮、清机翻直译腔换地道中文语境、对照顶级手写稿砍 AI 重复套路手法、清掉八股表排成按顺序一行一句话 | `/cyxj-polish`、`顺稿`、`原文对照`、`翻译梳理`、`去机翻`、`去 AI 味` | 无（独立检查脚本可选调用 `claude -p`） |
 
 ## 安装
 
@@ -40,7 +41,7 @@ Claude Code 内置技能覆盖通用任务。这个集合在上面加了一层�
 /plugin marketplace add chenyuxiaojin/xiaochen-skills
 ```
 
-一条命令安装全部 15 个插件（17 个技能）。
+一条命令安装全部 17 个插件（19 个技能）。
 
 ## 使用方法
 
@@ -60,7 +61,7 @@ YouTube 选题            → 启动 cyxj-youtube-topics
 | | xiaochen-skills | [Anthropic 官方示例 Skills](https://github.com/anthropics/claude-code) | [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) 社区列表 |
 |---|---|---|---|
 | 定位 | 视频制作 + 公众号发布 + Obsidian 知识管理 | 通用示例和模式参考 | 社区技能链接汇总，非单一安装 |
-| 技能数量 | 17 个技能 / 15 个插件 | 随示例变化 | 多仓库分散 |
+| 技能数量 | 19 个技能 / 17 个插件 | 随示例变化 | 多仓库分散 |
 | 安装方式 | 一条命令全量安装 | 手动复制文件 | 各仓库分别安装 |
 | 多智能体 | 有（圆桌召集 6 个 Opus subagent） | 取决于示例 | 各异 |
 | 脚本自动化 | 有（Python + Bash + Gemini + Apify） | 较少 | 各异 |
@@ -69,7 +70,7 @@ YouTube 选题            → 启动 cyxj-youtube-topics
 ## 常见问题
 
 **怎么安装？**
-在 Claude Code 里运行 `/plugin marketplace add chenyuxiaojin/xiaochen-skills`，15 个插件（17 个技能）全部注册。
+在 Claude Code 里运行 `/plugin marketplace add chenyuxiaojin/xiaochen-skills`，17 个插件（19 个技能）全部注册。
 
 **能只安装一个技能吗？**
 可以。每个插件互相独立。如果 marketplace 支持单插件安装，可以按名称指定；也可以手动复制 `plugins/cyxj-{name}/` 目录并在自己的 marketplace.json 里注册。
@@ -80,7 +81,7 @@ YouTube 选题            → 启动 cyxj-youtube-topics
 **哪些技能开箱即用？哪些需要配置？**
 
 开箱即用（只需配置 Obsidian 库路径）：
-- `cyxj-obsidian-build`、`cyxj-roundtable`、`cyxj-transcript`、`cyxj-video-doctor`（hook + content）、`cyxj-data-review`、`cyxj-deeper`
+- `cyxj-obsidian-build`、`cyxj-roundtable`、`cyxj-transcript`、`cyxj-video-doctor`（hook + content）、`cyxj-data-review`、`cyxj-deeper`、`cyxj-polish`
 
 需要 API key 的技能：
 - `cyxj-image-studio` → `GPTIMG2_BASE_URL`/`GPTIMG2_API_KEY`（两个 skill 共用）；poster 另需 `GEMINI_API_KEY`（文字扩写）

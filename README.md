@@ -2,7 +2,7 @@
 
 # xiaochen-skills
 
-> xiaochen-skills is a Claude Code plugin marketplace bundling 15 plugins (17 skills) for video production, content publishing, and knowledge management.
+> xiaochen-skills is a Claude Code plugin marketplace bundling 17 plugins (19 skills) for video production, content publishing, and knowledge management.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-blueviolet)](https://claude.ai/code)
@@ -31,6 +31,7 @@ Claude Code's built-in skills cover general tasks. This collection adds a vertic
 | [cyxj-audio-check](./plugins/cyxj-audio-check/) | Final-cut audio QC + fix: ffmpeg measures loudness (LUFS), true peak, L/R balance, BGM-to-voice ratio, silences and bitrate into a pass/fail sheet; failures map to step-by-step DaVinci fixes (F1-F6); ffmpeg fallback remasters the track or remixes voice + BGM with sidechain ducking, then re-checks | `音频体检`, `查一下音频`, `这版能发吗`, `/cyxj-audio-check` | ffmpeg / ffprobe; Python `numpy` optional (master alignment) |
 | [cyxj-deeper](./plugins/cyxj-deeper/) | Deeper pass (after Felix Rieseberg's "How to be more ambitious"): before doing a task, answer four questions (what a top pro would add / rawest source material / concrete methods & tools / external judge, no self-grading), rewrite the task into a deeper—not bigger—version, confirm, then execute | `挖深一点`, `做深`, `深度版`, `更有野心`, `/deeper` | None (instruction-only skill) |
 | [cyxj-tian](./plugins/cyxj-tian/) | Proposal web deck: scroll-scrubbed hero video, then the whole talk staged inside one 3D phone (pages as a setlist, beat-synced motion, animated data charts, click-to-play videos with sound), headless page-by-page acceptance screenshots, one-command offline delivery zip; ships a client-free runnable skeleton and an 18-scene motion library | `做提案网页`, `手机演唱会版`, `/cyxj-tian` | Node + ffmpeg (playwright for acceptance; librosa for beat detection) |
+| [cyxj-polish](./plugins/cyxj-polish/) | Draft review & polish against pre-ChatGPT human benchmarks: paragraph-by-paragraph English source alignment (catches omitted scale, overclaims, edit discontinuities), strips translationese into natural Chinese workplace idiom, cuts repetitive AI rhetorical crutches, and formats clean one-sentence-per-line teleprompter copy | `/cyxj-polish`, `顺稿`, `原文对照`, `翻译梳理`, `去机翻`, `去 AI 味` | None (optional `claude -p` for isolated check script) |
 
 ## Install
 
@@ -60,7 +61,7 @@ No slash command prefix is required for most skills — the trigger phrases list
 | | xiaochen-skills | [anthropic/claude-code-skills](https://github.com/anthropics/claude-code) (official examples) | [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) community list |
 |---|---|---|---|
 | Focus | Video production + WeChat publishing + Obsidian knowledge management | General-purpose demos and patterns | Curated links to many community skills |
-| Skill count | 17 skills / 15 plugins | Varies (reference examples) | Many repos, not a single install |
+| Skill count | 19 skills / 17 plugins | Varies (reference examples) | Many repos, not a single install |
 | Install method | Single `/plugin marketplace add` command | Copy individual files | Each repo installs separately |
 | Multi-agent | Yes (roundtable spawns 6 Opus subagents) | Depends on example | Varies |
 | Script automation | Yes (Python + Bash, Gemini, Apify) | Minimal | Varies |
@@ -69,7 +70,7 @@ No slash command prefix is required for most skills — the trigger phrases list
 ## FAQ
 
 **How do I install?**
-Run `/plugin marketplace add chenyuxiaojin/xiaochen-skills` inside Claude Code. All 15 plugins (17 skills) are registered.
+Run `/plugin marketplace add chenyuxiaojin/xiaochen-skills` inside Claude Code. All 17 plugins (19 skills) are registered.
 
 **Can I install only one skill?**
 Yes. Each plugin is self-contained. You can install a single plugin by specifying the plugin name if the marketplace supports it, or copy the individual `plugins/cyxj-{name}/` directory and register it in your own marketplace.
@@ -80,7 +81,7 @@ It is the author's personal naming prefix — short for "陈与小金" (Chen Yu 
 **Which skills work out of the box and which need configuration?**
 
 Skills that work with minimal setup (only Obsidian vault path needed):
-- `cyxj-obsidian-build`, `cyxj-roundtable`, `cyxj-transcript`, `cyxj-video-doctor` (hook + content), `cyxj-data-review`, `cyxj-deeper`
+- `cyxj-obsidian-build`, `cyxj-roundtable`, `cyxj-transcript`, `cyxj-video-doctor` (hook + content), `cyxj-data-review`, `cyxj-deeper`, `cyxj-polish`
 
 Skills that require API keys:
 - `cyxj-image-studio` → `GPTIMG2_BASE_URL`/`GPTIMG2_API_KEY` (both skills); poster additionally `GEMINI_API_KEY` (文字扩写)
